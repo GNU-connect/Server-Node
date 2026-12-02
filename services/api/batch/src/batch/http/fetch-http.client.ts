@@ -16,43 +16,40 @@ const DEFAULT_RETRY_ON_STATUSES = [429, 500, 502, 503, 504];
 export class FetchHttpClient implements HttpClient {
   private readonly logger = new Logger(FetchHttpClient.name);
 
+  /** 응답 헤더까지만 재시도한다. 본문은 호출한 쪽에서 읽으므로 본문 읽기 실패는 재시도하지 않는다. */
   async request(
     url: string,
     options: HttpRequestOptions = {},
   ): Promise<Response> {
+    return this.execute(url, options, (response) => Promise.resolve(response));
+  }
+
+  /** 본문까지 읽어 반환한다. 본문을 읽다 연결이 끊겨도 재시도하고, 타임아웃도 본문 읽기까지 적용한다. */
+  async getText(
+    url: string,
+    options: HttpRequestOptions = {},
+  ): Promise<string> {
+    return this.execute(url, options, (response) => response.text());
+  }
+
+  private async execute<T>(
+    url: string,
+    options: HttpRequestOptions,
+    read: (response: Response) => Promise<T>,
+  ): Promise<T> {
     const retryOptions = this.getRetryOptions(options.retry);
     let lastError: unknown;
 
     for (let attempt = 0; attempt <= retryOptions.retries; attempt += 1) {
       try {
-        const response = await this.fetchWithTimeout(
-          url,
-          options,
-          retryOptions.timeoutMs,
-        );
-
-        if (response.ok) {
-          return response;
-        }
-
-        if (
-          !this.shouldRetryStatus(response.status, retryOptions) ||
-          attempt === retryOptions.retries
-        ) {
-          throw new HttpRequestError(
-            `HTTP request failed with status ${response.status}`,
-            response.status,
-          );
-        }
-
-        lastError = new HttpRequestError(
-          `HTTP request failed with status ${response.status}`,
-          response.status,
-        );
+        return await this.attempt(url, options, retryOptions.timeoutMs, read);
       } catch (error) {
         lastError = error;
 
-        if (!this.shouldRetryError(error) || attempt === retryOptions.retries) {
+        if (
+          !this.shouldRetry(error, retryOptions) ||
+          attempt === retryOptions.retries
+        ) {
           throw this.toHttpRequestError(error);
         }
       }
@@ -67,17 +64,13 @@ export class FetchHttpClient implements HttpClient {
     throw this.toHttpRequestError(lastError);
   }
 
-  async getText(url: string, options?: HttpRequestOptions): Promise<string> {
-    const response = await this.request(url, options);
-
-    return response.text();
-  }
-
-  private async fetchWithTimeout(
+  /** 한 번 요청하고 read로 결과를 만든다. 타임아웃은 read가 끝날 때까지 유지된다. */
+  private async attempt<T>(
     url: string,
     options: HttpRequestOptions,
     timeoutMs: number,
-  ): Promise<Response> {
+    read: (response: Response) => Promise<T>,
+  ): Promise<T> {
     const { signal, ...fetchOptions } = options;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
@@ -86,10 +79,19 @@ export class FetchHttpClient implements HttpClient {
     signal?.addEventListener('abort', abortListener, { once: true });
 
     try {
-      return await fetch(url, {
+      const response = await fetch(url, {
         ...fetchOptions,
         signal: controller.signal,
       });
+
+      if (!response.ok) {
+        throw new HttpRequestError(
+          `HTTP request failed with status ${response.status}`,
+          response.status,
+        );
+      }
+
+      return await read(response);
     } finally {
       clearTimeout(timeout);
       signal?.removeEventListener('abort', abortListener);
@@ -119,15 +121,16 @@ export class FetchHttpClient implements HttpClient {
     };
   }
 
-  private shouldRetryStatus(
-    status: number,
+  /** 상태 코드 오류는 지정한 상태만, 네트워크 오류와 본문 읽기 실패(terminated 등)는 항상 재시도한다. */
+  private shouldRetry(
+    error: unknown,
     retryOptions: Required<RetryOptions>,
   ): boolean {
-    return retryOptions.retryOnStatuses.includes(status);
-  }
+    if (error instanceof HttpRequestError && error.status !== undefined) {
+      return retryOptions.retryOnStatuses.includes(error.status);
+    }
 
-  private shouldRetryError(error: unknown): boolean {
-    return !(error instanceof HttpRequestError && error.status !== undefined);
+    return true;
   }
 
   private toHttpRequestError(error: unknown): HttpRequestError {
