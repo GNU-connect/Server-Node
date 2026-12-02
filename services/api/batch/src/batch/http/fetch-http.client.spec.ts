@@ -195,6 +195,27 @@ describe('FetchHttpClient', () => {
     ).rejects.toThrow('aborted');
   });
 
+  it('호출자가 취소한 요청은 본문을 읽다 실패해도 재시도하지 않는다', async () => {
+    const callerAbort = new AbortController();
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      text: jest.fn().mockImplementation(() => {
+        callerAbort.abort();
+        return Promise.reject(new Error('aborted by caller'));
+      }),
+    });
+
+    await expect(
+      client.getText('https://example.com', {
+        signal: callerAbort.signal,
+        retry: { retries: 3, retryDelayMs: 0 },
+      }),
+    ).rejects.toThrow('aborted by caller');
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it('404 응답은 재시도하지 않는다', async () => {
     fetchMock.mockResolvedValueOnce(new Response('not found', { status: 404 }));
 

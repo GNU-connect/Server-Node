@@ -46,7 +46,9 @@ export class FetchHttpClient implements HttpClient {
       } catch (error) {
         lastError = error;
 
+        // 호출자가 직접 취소한 요청은 재시도하지 않는다. 내부 타임아웃은 외부 signal과 무관하므로 그대로 재시도한다.
         if (
+          options.signal?.aborted ||
           !this.shouldRetry(error, retryOptions) ||
           attempt === retryOptions.retries
         ) {
