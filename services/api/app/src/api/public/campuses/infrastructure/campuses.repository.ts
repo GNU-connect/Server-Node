@@ -27,13 +27,4 @@ export class CampusesRepository {
       },
     });
   }
-
-  async getCampusName(campusId: number): Promise<string> {
-    const campus = await this.campusesRepository.findOne({
-      where: {
-        id: campusId,
-      },
-    });
-    return campus.name;
-  }
 }
