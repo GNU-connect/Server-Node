@@ -19,6 +19,15 @@ export class CampusesRepository {
     });
   }
 
+  findById(campusId: number): Promise<Campus | null> {
+    return this.campusesRepository.findOne({
+      select: ['id', 'name', 'thumbnailUrl'],
+      where: {
+        id: campusId,
+      },
+    });
+  }
+
   async getCampusName(campusId: number): Promise<string> {
     const campus = await this.campusesRepository.findOne({
       where: {

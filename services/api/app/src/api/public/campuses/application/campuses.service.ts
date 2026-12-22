@@ -1,6 +1,9 @@
 import { Cache, CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { CampusListResult } from 'src/api/public/campuses/application/dtos/results/campus-list-result.dto';
+import {
+  CampusItemResult,
+  CampusListResult,
+} from 'src/api/public/campuses/application/dtos/results/campus-list-result.dto';
 import { CampusesRepository } from 'src/api/public/campuses/infrastructure/campuses.repository';
 import { CacheKey } from 'src/api/common/decorators/cache-key.decorator';
 
@@ -24,6 +27,21 @@ export class CampusesService {
         name: campus.name,
         thumbnailUrl: campus.thumbnailUrl,
       })),
+    };
+  }
+
+  @CacheKey({
+    key: ([campusId]) => `campus:${campusId as number}`,
+  })
+  public async findById(campusId: number): Promise<CampusItemResult | null> {
+    const campus = await this.campusesRepository.findById(campusId);
+    if (!campus) {
+      return null;
+    }
+    return {
+      id: campus.id,
+      name: campus.name,
+      thumbnailUrl: campus.thumbnailUrl,
     };
   }
 }

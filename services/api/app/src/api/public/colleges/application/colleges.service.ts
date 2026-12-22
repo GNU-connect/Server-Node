@@ -1,6 +1,9 @@
 import { Cache, CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { CollegeListResult } from 'src/api/public/colleges/application/dtos/results/college-list-result.dto';
+import {
+  CollegeItemResult,
+  CollegeListResult,
+} from 'src/api/public/colleges/application/dtos/results/college-list-result.dto';
 import { CollegesRepository } from 'src/api/public/colleges/infrastructure/colleges.repository';
 import { CacheKey } from 'src/api/common/decorators/cache-key.decorator';
 
@@ -27,6 +30,21 @@ export class CollegesService {
         thumbnailUrl: college.thumbnailUrl,
       })),
       total,
+    };
+  }
+
+  @CacheKey({
+    key: ([collegeId]) => `college:${collegeId as number}`,
+  })
+  public async findById(collegeId: number): Promise<CollegeItemResult | null> {
+    const college = await this.collegesRepository.findById(collegeId);
+    if (!college) {
+      return null;
+    }
+    return {
+      id: college.id,
+      name: college.name,
+      thumbnailUrl: college.thumbnailUrl,
     };
   }
 }

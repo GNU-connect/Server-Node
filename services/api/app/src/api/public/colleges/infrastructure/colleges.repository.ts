@@ -10,6 +10,14 @@ export class CollegesRepository {
     private readonly collegesRepository: Repository<College>,
   ) {}
 
+  findById(collegeId: number): Promise<College | null> {
+    return this.collegesRepository.findOne({
+      where: {
+        id: collegeId,
+      },
+    });
+  }
+
   findAll(page: number, limit: number): Promise<[College[], number]> {
     return this.collegesRepository.findAndCount({
       where: {

@@ -1,5 +1,6 @@
 import { Cache, CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Inject, Injectable, Logger } from '@nestjs/common';
+import { DepartmentDetailResult } from 'src/api/public/departments/application/dtos/results/department-detail-result.dto';
 import { DepartmentListResult } from 'src/api/public/departments/application/dtos/results/department-list-result.dto';
 import { DepartmentsRepository } from 'src/api/public/departments/infrastructure/departments.repository';
 import { CacheKey } from 'src/api/common/decorators/cache-key.decorator';
@@ -40,6 +41,22 @@ export class DepartmentsService {
         name: department.name,
       })),
       total,
+    };
+  }
+
+  @CacheKey({
+    key: ([departmentId]) => `department:${departmentId as number}`,
+  })
+  public async findById(departmentId: number): Promise<DepartmentDetailResult | null> {
+    const department = await this.departmentsRepository.findById(departmentId);
+    if (!department) {
+      return null;
+    }
+    return {
+      id: department.id,
+      name: department.name,
+      collegeId: department.collegeId,
+      parentDepartmentId: department.parentDepartmentId ?? null,
     };
   }
 }
