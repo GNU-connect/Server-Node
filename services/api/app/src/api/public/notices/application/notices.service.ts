@@ -3,10 +3,10 @@ import {
   NoticeCategoryResult,
   NoticeListResult,
 } from 'src/api/public/notices/application/dtos/results/notice-list-result.dto';
-import { NoticeCategoriesRepository } from 'src/api/public/notices/infrastructure/notice-categories.repository';
+import { INoticeCategoriesRepository } from 'src/api/public/notices/infrastructure/notice-categories.repository.interface';
 import { NoticeCategory } from 'src/api/public/notices/domain/entities/notice-category.entity';
 import { Notice } from 'src/api/public/notices/domain/entities/notice.entity';
-import { NoticesRepository } from 'src/api/public/notices/infrastructure/notices.repository';
+import { INoticesRepository } from 'src/api/public/notices/infrastructure/notices.repository.interface';
 import { DepartmentDetailResult } from 'src/api/public/departments/application/dtos/results/department-detail-result.dto';
 
 @Injectable()
@@ -18,8 +18,8 @@ export class NoticesService {
   private readonly DEFAULT_LIMIT_PER_CATEGORY = 10;
 
   constructor(
-    private readonly noticesRepository: NoticesRepository,
-    private readonly noticeCategoriesRepository: NoticeCategoriesRepository,
+    private readonly noticesRepository: INoticesRepository,
+    private readonly noticeCategoriesRepository: INoticeCategoriesRepository,
   ) {}
 
   /**

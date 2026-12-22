@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { UsersService } from 'src/api/public/users/application/users.service';
 import { User } from 'src/api/public/users/domain/entities/users.entity';
-import { UsersRepository } from 'src/api/public/users/infrastructure/users.repository';
+import { IUsersRepository } from 'src/api/public/users/infrastructure/users.repository.interface';
 
 const makeUser = (overrides: Partial<User> = {}): User =>
   ({
@@ -22,14 +22,14 @@ const college = { id: 3, name: '공과대학', thumbnailUrl: 'https://example.co
 
 describe('UsersService', () => {
   let service: UsersService;
-  let usersRepository: jest.Mocked<UsersRepository>;
+  let usersRepository: jest.Mocked<IUsersRepository>;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         UsersService,
         {
-          provide: UsersRepository,
+          provide: IUsersRepository,
           useValue: {
             findById: jest.fn(),
             save: jest.fn(),
@@ -39,7 +39,7 @@ describe('UsersService', () => {
     }).compile();
 
     service = module.get<UsersService>(UsersService);
-    usersRepository = module.get(UsersRepository);
+    usersRepository = module.get(IUsersRepository);
   });
 
   describe('findOne', () => {

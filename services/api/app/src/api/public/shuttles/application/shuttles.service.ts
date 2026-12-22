@@ -1,11 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { ShuttleRouteListResult } from 'src/api/public/shuttles/application/dtos/results/shuttle-route-list-result.dto';
 import { ShuttleTimetableResult } from 'src/api/public/shuttles/application/dtos/results/shuttle-timetable-result.dto';
-import { ShuttleTimetableRepository } from 'src/api/public/shuttles/infrastructure/shuttle-timetable.repository';
+import { IShuttleTimetableRepository } from 'src/api/public/shuttles/infrastructure/shuttle-timetable.repository.interface';
 
 @Injectable()
 export class ShuttlesService {
-  constructor(private readonly shuttleTimetableRepository: ShuttleTimetableRepository) {}
+  constructor(private readonly shuttleTimetableRepository: IShuttleTimetableRepository) {}
 
   public async getRoutes(): Promise<ShuttleRouteListResult> {
     const routes = await this.shuttleTimetableRepository.findAll();

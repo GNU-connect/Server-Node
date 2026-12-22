@@ -5,11 +5,11 @@ import { DepartmentDetailResult } from 'src/api/public/departments/application/d
 import { UpsertDepartmentResult } from 'src/api/public/users/application/dtos/results/upsert-department-result.dto';
 import { UserProfileResult } from 'src/api/public/users/application/dtos/results/user-profile-result.dto';
 import { User } from 'src/api/public/users/domain/entities/users.entity';
-import { UsersRepository } from 'src/api/public/users/infrastructure/users.repository';
+import { IUsersRepository } from 'src/api/public/users/infrastructure/users.repository.interface';
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly usersRepository: UsersRepository) {}
+  constructor(private readonly usersRepository: IUsersRepository) {}
 
   public findOne(userId: string): Promise<User | null> {
     return this.usersRepository.findById(userId);

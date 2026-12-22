@@ -4,7 +4,7 @@ import {
   CampusItemResult,
   CampusListResult,
 } from 'src/api/public/campuses/application/dtos/results/campus-list-result.dto';
-import { CampusesRepository } from 'src/api/public/campuses/infrastructure/campuses.repository';
+import { ICampusesRepository } from 'src/api/public/campuses/infrastructure/campuses.repository.interface';
 import { CacheKey } from 'src/api/common/decorators/cache-key.decorator';
 
 @Injectable()
@@ -14,7 +14,7 @@ export class CampusesService {
   private readonly SERVICE_CAMPUS_IDS = [1, 2, 3, 4];
 
   constructor(
-    private readonly campusesRepository: CampusesRepository,
+    private readonly campusesRepository: ICampusesRepository,
     @Inject(CACHE_MANAGER) readonly cacheManager: Cache,
   ) {}
 

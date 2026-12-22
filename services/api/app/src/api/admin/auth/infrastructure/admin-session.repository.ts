@@ -2,9 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { AdminSession } from 'src/api/admin/auth/domain/entities/admin-session.entity';
+import { IAdminSessionRepository } from 'src/api/admin/auth/infrastructure/admin-session.repository.interface';
 
 @Injectable()
-export class AdminSessionRepository {
+export class AdminSessionRepository implements IAdminSessionRepository {
   constructor(
     @InjectRepository(AdminSession)
     private readonly adminSessionRepository: Repository<AdminSession>,

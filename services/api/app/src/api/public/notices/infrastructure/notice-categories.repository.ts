@@ -2,9 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { NoticeCategory } from 'src/api/public/notices/domain/entities/notice-category.entity';
 import { In, Repository } from 'typeorm';
+import { INoticeCategoriesRepository } from 'src/api/public/notices/infrastructure/notice-categories.repository.interface';
 
 @Injectable()
-export class NoticeCategoriesRepository {
+export class NoticeCategoriesRepository implements INoticeCategoriesRepository {
   constructor(
     @InjectRepository(NoticeCategory)
     private readonly noticeCategoryRepository: Repository<NoticeCategory>,

@@ -1,6 +1,6 @@
 import { Cache, CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { CampusesRepository } from 'src/api/public/campuses/infrastructure/campuses.repository';
+import { ICampusesRepository } from 'src/api/public/campuses/infrastructure/campuses.repository.interface';
 import { CacheKey } from 'src/api/common/decorators/cache-key.decorator';
 import {
   CafeteriaDietItemResult,
@@ -9,15 +9,15 @@ import {
 } from 'src/api/public/cafeterias/application/dtos/results/cafeteria-diet-result.dto';
 import { CafeteriaListResult } from 'src/api/public/cafeterias/application/dtos/results/cafeteria-list-result.dto';
 import { DietTime } from 'src/api/public/cafeterias/application/utils/time';
-import { CafeteriaDietsRepository } from 'src/api/public/cafeterias/infrastructure/cafeteria-diets.repository';
-import { CafeteriasRepository } from 'src/api/public/cafeterias/infrastructure/cafeterias.repository';
+import { ICafeteriaDietsRepository } from 'src/api/public/cafeterias/infrastructure/cafeteria-diets.repository.interface';
+import { ICafeteriasRepository } from 'src/api/public/cafeterias/infrastructure/cafeterias.repository.interface';
 
 @Injectable()
 export class CafeteriasService {
   constructor(
-    private readonly cafeteriasRepository: CafeteriasRepository,
-    private readonly cafeteriaDietsRepository: CafeteriaDietsRepository,
-    private readonly campusesRepository: CampusesRepository,
+    private readonly cafeteriasRepository: ICafeteriasRepository,
+    private readonly cafeteriaDietsRepository: ICafeteriaDietsRepository,
+    private readonly campusesRepository: ICampusesRepository,
     @Inject(CACHE_MANAGER) readonly cacheManager: Cache,
   ) {}
 

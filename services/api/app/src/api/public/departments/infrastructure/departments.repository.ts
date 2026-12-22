@@ -2,9 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Department } from 'src/api/public/departments/domain/entities/department.entity';
 import { Repository } from 'typeorm';
+import { IDepartmentsRepository } from 'src/api/public/departments/infrastructure/departments.repository.interface';
 
 @Injectable()
-export class DepartmentsRepository {
+export class DepartmentsRepository implements IDepartmentsRepository {
   constructor(
     @InjectRepository(Department)
     private readonly departmentsRepository: Repository<Department>,

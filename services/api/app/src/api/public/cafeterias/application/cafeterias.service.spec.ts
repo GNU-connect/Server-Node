@@ -3,9 +3,9 @@ import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { CafeteriaDiet } from 'src/api/public/cafeterias/domain/entities/cafeteria-diet.entity';
 import { Cafeteria } from 'src/api/public/cafeterias/domain/entities/cafeteria.entity';
-import { CafeteriaDietsRepository } from 'src/api/public/cafeterias/infrastructure/cafeteria-diets.repository';
-import { CafeteriasRepository } from 'src/api/public/cafeterias/infrastructure/cafeterias.repository';
-import { CampusesRepository } from 'src/api/public/campuses/infrastructure/campuses.repository';
+import { ICafeteriaDietsRepository } from 'src/api/public/cafeterias/infrastructure/cafeteria-diets.repository.interface';
+import { ICafeteriasRepository } from 'src/api/public/cafeterias/infrastructure/cafeterias.repository.interface';
+import { ICampusesRepository } from 'src/api/public/campuses/infrastructure/campuses.repository.interface';
 import { CafeteriasService } from 'src/api/public/cafeterias/application/cafeterias.service';
 
 const makeCafeteria = (overrides: Partial<Cafeteria> = {}): Cafeteria =>
@@ -21,8 +21,8 @@ const campus = { id: 1, name: '가좌캠퍼스', thumbnailUrl: 'https://example.
 
 describe('CafeteriasService', () => {
   let service: CafeteriasService;
-  let cafeteriasRepository: jest.Mocked<CafeteriasRepository>;
-  let cafeteriaDietsRepository: jest.Mocked<CafeteriaDietsRepository>;
+  let cafeteriasRepository: jest.Mocked<ICafeteriasRepository>;
+  let cafeteriaDietsRepository: jest.Mocked<ICafeteriaDietsRepository>;
   let campusesRepository: { findById: jest.Mock };
   let cacheManager: { get: jest.Mock; set: jest.Mock };
 
@@ -31,20 +31,20 @@ describe('CafeteriasService', () => {
       providers: [
         CafeteriasService,
         {
-          provide: CafeteriasRepository,
+          provide: ICafeteriasRepository,
           useValue: {
             findByCampusId: jest.fn(),
             findById: jest.fn(),
           },
         },
         {
-          provide: CafeteriaDietsRepository,
+          provide: ICafeteriaDietsRepository,
           useValue: {
             findByCafeteriaIdAndDateAndTime: jest.fn(),
           },
         },
         {
-          provide: CampusesRepository,
+          provide: ICampusesRepository,
           useValue: { findById: jest.fn().mockResolvedValue(campus) },
         },
         {
@@ -58,9 +58,9 @@ describe('CafeteriasService', () => {
     }).compile();
 
     service = module.get<CafeteriasService>(CafeteriasService);
-    cafeteriasRepository = module.get(CafeteriasRepository);
-    cafeteriaDietsRepository = module.get(CafeteriaDietsRepository);
-    campusesRepository = module.get(CampusesRepository);
+    cafeteriasRepository = module.get(ICafeteriasRepository);
+    cafeteriaDietsRepository = module.get(ICafeteriaDietsRepository);
+    campusesRepository = module.get(ICampusesRepository);
     cacheManager = module.get(CACHE_MANAGER);
   });
 

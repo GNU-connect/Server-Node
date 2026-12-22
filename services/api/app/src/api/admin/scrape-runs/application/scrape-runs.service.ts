@@ -14,14 +14,14 @@ import {
   ScrapeRunType,
 } from 'src/api/admin/scrape-runs/domain/entities/scrape-run.entity';
 import {
-  ScrapeRunRepository,
+  IScrapeRunRepository,
   ScrapeRunSearchCondition,
-} from 'src/api/admin/scrape-runs/infrastructure/scrape-run.repository';
+} from 'src/api/admin/scrape-runs/infrastructure/scrape-run.repository.interface';
 import {
+  IScrapeTargetsRepository,
   ScrapeTargetMeta,
-  ScrapeTargetsRepository,
   targetNameOf,
-} from 'src/api/admin/scrape-runs/infrastructure/scrape-targets.repository';
+} from 'src/api/admin/scrape-runs/infrastructure/scrape-targets.repository.interface';
 
 export function targetKey(type: ScrapeRunType, target: string): string {
   return `${type}:${target}`;
@@ -30,8 +30,8 @@ export function targetKey(type: ScrapeRunType, target: string): string {
 @Injectable()
 export class ScrapeRunsService {
   constructor(
-    private readonly scrapeRunRepository: ScrapeRunRepository,
-    private readonly scrapeTargetsRepository: ScrapeTargetsRepository,
+    private readonly scrapeRunRepository: IScrapeRunRepository,
+    private readonly scrapeTargetsRepository: IScrapeTargetsRepository,
   ) {}
 
   public async getRuns(condition: ScrapeRunSearchCondition): Promise<ScrapeRunListResult> {

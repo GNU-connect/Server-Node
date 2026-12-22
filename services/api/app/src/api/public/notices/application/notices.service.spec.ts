@@ -1,8 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { NoticeCategoriesRepository } from 'src/api/public/notices/infrastructure/notice-categories.repository';
+import { INoticeCategoriesRepository } from 'src/api/public/notices/infrastructure/notice-categories.repository.interface';
 import { NoticeCategory } from 'src/api/public/notices/domain/entities/notice-category.entity';
 import { Notice } from 'src/api/public/notices/domain/entities/notice.entity';
-import { NoticesRepository } from 'src/api/public/notices/infrastructure/notices.repository';
+import { INoticesRepository } from 'src/api/public/notices/infrastructure/notices.repository.interface';
 import { NoticesService } from 'src/api/public/notices/application/notices.service';
 
 const makeCategory = (overrides: Partial<NoticeCategory> = {}): NoticeCategory =>
@@ -41,21 +41,21 @@ const makeDepartment = (
 
 describe('NoticesService', () => {
   let service: NoticesService;
-  let noticesRepository: jest.Mocked<NoticesRepository>;
-  let noticeCategoriesRepository: jest.Mocked<NoticeCategoriesRepository>;
+  let noticesRepository: jest.Mocked<INoticesRepository>;
+  let noticeCategoriesRepository: jest.Mocked<INoticeCategoriesRepository>;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         NoticesService,
         {
-          provide: NoticesRepository,
+          provide: INoticesRepository,
           useValue: {
             findRecentByCategoryIds: jest.fn(),
           },
         },
         {
-          provide: NoticeCategoriesRepository,
+          provide: INoticeCategoriesRepository,
           useValue: {
             findByDepartmentIdAndCategories: jest.fn(),
             findByDepartmentIds: jest.fn(),
@@ -65,8 +65,8 @@ describe('NoticesService', () => {
     }).compile();
 
     service = module.get<NoticesService>(NoticesService);
-    noticesRepository = module.get(NoticesRepository);
-    noticeCategoriesRepository = module.get(NoticeCategoriesRepository);
+    noticesRepository = module.get(INoticesRepository);
+    noticeCategoriesRepository = module.get(INoticeCategoriesRepository);
   });
 
   describe('getUniversityNotices', () => {

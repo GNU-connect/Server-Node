@@ -1,8 +1,8 @@
 import { HttpException, HttpStatus, Injectable, UnauthorizedException } from '@nestjs/common';
 import * as argon2 from 'argon2';
 import { createHash, randomBytes } from 'crypto';
-import { AdminSessionRepository } from 'src/api/admin/auth/infrastructure/admin-session.repository';
-import { AdminUserRepository } from 'src/api/admin/auth/infrastructure/admin-user.repository';
+import { IAdminSessionRepository } from 'src/api/admin/auth/infrastructure/admin-session.repository.interface';
+import { IAdminUserRepository } from 'src/api/admin/auth/infrastructure/admin-user.repository.interface';
 import { normalizeEmail } from './normalize-email';
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -41,8 +41,8 @@ export class AdminAuthService {
   private readonly dummyHash = argon2.hash('timing-equalizer-password');
 
   constructor(
-    private readonly adminUserRepository: AdminUserRepository,
-    private readonly adminSessionRepository: AdminSessionRepository,
+    private readonly adminUserRepository: IAdminUserRepository,
+    private readonly adminSessionRepository: IAdminSessionRepository,
   ) {}
 
   async login(rawEmail: string, password: string): Promise<LoggedInSession> {

@@ -5,8 +5,10 @@ import { CommonMessageFactory } from 'src/api/public/common/presentation/common-
 import { NoticeCategory } from 'src/api/public/notices/domain/entities/notice-category.entity';
 import { Notice } from 'src/api/public/notices/domain/entities/notice.entity';
 import { NoticeCategoriesRepository } from 'src/api/public/notices/infrastructure/notice-categories.repository';
+import { INoticeCategoriesRepository } from 'src/api/public/notices/infrastructure/notice-categories.repository.interface';
 import { NoticeMessageFactory } from 'src/api/public/notices/presentation/notice-message.factory';
 import { NoticesRepository } from 'src/api/public/notices/infrastructure/notices.repository';
+import { INoticesRepository } from 'src/api/public/notices/infrastructure/notices.repository.interface';
 import { NoticesKakaoController } from 'src/api/public/notices/presentation/notices-kakao.controller';
 import { NoticesService } from 'src/api/public/notices/application/notices.service';
 
@@ -15,8 +17,8 @@ import { NoticesService } from 'src/api/public/notices/application/notices.servi
   controllers: [NoticesKakaoController],
   providers: [
     NoticesService,
-    NoticesRepository,
-    NoticeCategoriesRepository,
+    { provide: INoticesRepository, useClass: NoticesRepository },
+    { provide: INoticeCategoriesRepository, useClass: NoticeCategoriesRepository },
     NoticeMessageFactory,
     CommonMessageFactory,
   ],

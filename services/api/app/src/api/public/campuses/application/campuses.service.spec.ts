@@ -1,7 +1,7 @@
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Test, TestingModule } from '@nestjs/testing';
 import { CampusesService } from 'src/api/public/campuses/application/campuses.service';
-import { CampusesRepository } from 'src/api/public/campuses/infrastructure/campuses.repository';
+import { ICampusesRepository } from 'src/api/public/campuses/infrastructure/campuses.repository.interface';
 
 const makeCampus = (id: number, name: string) => ({
   id,
@@ -18,7 +18,7 @@ describe('CampusesService', () => {
       providers: [
         CampusesService,
         {
-          provide: CampusesRepository,
+          provide: ICampusesRepository,
           useValue: { findAllByIdIn: jest.fn(), findById: jest.fn() },
         },
         {
@@ -32,7 +32,7 @@ describe('CampusesService', () => {
     }).compile();
 
     service = module.get(CampusesService);
-    campusesRepository = module.get(CampusesRepository);
+    campusesRepository = module.get(ICampusesRepository);
   });
 
   describe('findAll', () => {

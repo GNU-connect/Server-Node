@@ -2,8 +2,8 @@ import { HttpException, UnauthorizedException } from '@nestjs/common';
 import * as argon2 from 'argon2';
 import { AdminSession } from 'src/api/admin/auth/domain/entities/admin-session.entity';
 import { AdminUser } from 'src/api/admin/auth/domain/entities/admin-user.entity';
-import { AdminSessionRepository } from 'src/api/admin/auth/infrastructure/admin-session.repository';
-import { AdminUserRepository } from 'src/api/admin/auth/infrastructure/admin-user.repository';
+import { IAdminSessionRepository } from 'src/api/admin/auth/infrastructure/admin-session.repository.interface';
+import { IAdminUserRepository } from 'src/api/admin/auth/infrastructure/admin-user.repository.interface';
 import {
   AdminAuthService,
   LOCK_DURATION_MS,
@@ -65,8 +65,8 @@ function setup(user: AdminUser | null = createUser()) {
     deleteByAdminUserIdAndExpiresAtLessThanEqual: jest.fn().mockResolvedValue(undefined),
   };
   const service = new AdminAuthService(
-    users as unknown as AdminUserRepository,
-    sessions as unknown as AdminSessionRepository,
+    users as unknown as IAdminUserRepository,
+    sessions as unknown as IAdminSessionRepository,
   );
   jest.spyOn(service as unknown as { now(): Date }, 'now').mockReturnValue(NOW);
   return { service, users, sessions };

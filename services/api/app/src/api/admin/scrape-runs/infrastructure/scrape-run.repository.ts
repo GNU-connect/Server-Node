@@ -3,22 +3,17 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { FindOptionsWhere, LessThan, QueryFailedError, Repository } from 'typeorm';
 import {
   ScrapeRun,
-  ScrapeRunStatus,
   ScrapeRunType,
 } from 'src/api/admin/scrape-runs/domain/entities/scrape-run.entity';
+import {
+  IScrapeRunRepository,
+  ScrapeRunSearchCondition,
+} from 'src/api/admin/scrape-runs/infrastructure/scrape-run.repository.interface';
 
 const UNIQUE_VIOLATION = '23505';
 
-export interface ScrapeRunSearchCondition {
-  type?: ScrapeRunType;
-  target?: string;
-  status?: ScrapeRunStatus;
-  cursor?: number;
-  limit: number;
-}
-
 @Injectable()
-export class ScrapeRunRepository {
+export class ScrapeRunRepository implements IScrapeRunRepository {
   constructor(
     @InjectRepository(ScrapeRun)
     private readonly scrapeRunRepository: Repository<ScrapeRun>,
