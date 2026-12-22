@@ -15,10 +15,8 @@ export class UsersRepository {
   }
 
   findById(userId: string): Promise<User | null> {
-    return this.usersRepository.findOne({
-      where: {
-        id: userId,
-      },
+    return this.usersRepository.findOneBy({
+      id: userId,
     });
   }
 }

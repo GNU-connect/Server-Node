@@ -41,7 +41,7 @@ export class ScrapeRunRepository {
   }
 
   findById(id: number): Promise<ScrapeRun | null> {
-    return this.scrapeRunRepository.findOne({ where: { id } });
+    return this.scrapeRunRepository.findOneBy({ id });
   }
 
   /** 타입별 가장 최근 run */

@@ -15,8 +15,6 @@ export class ShuttleTimetableRepository {
   }
 
   findByRouteName(routeName: string): Promise<ShuttleTimetable | null> {
-    return this.shuttleTimetableRepository.findOne({
-      where: { routeName },
-    });
+    return this.shuttleTimetableRepository.findOneBy({ routeName });
   }
 }

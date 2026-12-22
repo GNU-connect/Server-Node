@@ -12,7 +12,6 @@ export class CampusesRepository {
 
   findAllByIdIn(campusIds: number[]): Promise<Campus[]> {
     return this.campusesRepository.find({
-      select: ['id', 'name', 'thumbnailUrl'],
       where: {
         id: In(campusIds),
       },
@@ -20,11 +19,8 @@ export class CampusesRepository {
   }
 
   findById(campusId: number): Promise<Campus | null> {
-    return this.campusesRepository.findOne({
-      select: ['id', 'name', 'thumbnailUrl'],
-      where: {
-        id: campusId,
-      },
+    return this.campusesRepository.findOneBy({
+      id: campusId,
     });
   }
 }

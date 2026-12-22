@@ -20,7 +20,7 @@ export class AdminSessionRepository {
   }
 
   findByTokenHash(tokenHash: string): Promise<AdminSession | null> {
-    return this.adminSessionRepository.findOne({ where: { tokenHash } });
+    return this.adminSessionRepository.findOneBy({ tokenHash });
   }
 
   async extend(id: number, expiresAt: Date): Promise<void> {

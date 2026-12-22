@@ -36,11 +36,9 @@ export class NoticeCategoriesRepository {
     departmentId: number,
     categoryName: string,
   ): Promise<NoticeCategory | null> {
-    return this.noticeCategoryRepository.findOne({
-      where: {
-        departmentId,
-        category: categoryName,
-      },
+    return this.noticeCategoryRepository.findOneBy({
+      departmentId,
+      category: categoryName,
     });
   }
 

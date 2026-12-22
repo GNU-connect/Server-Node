@@ -11,10 +11,8 @@ export class CollegesRepository {
   ) {}
 
   findById(collegeId: number): Promise<College | null> {
-    return this.collegesRepository.findOne({
-      where: {
-        id: collegeId,
-      },
+    return this.collegesRepository.findOneBy({
+      id: collegeId,
     });
   }
 

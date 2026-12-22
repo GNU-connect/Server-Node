@@ -11,7 +11,7 @@ export class AdminUserRepository {
   ) {}
 
   findByEmail(email: string): Promise<AdminUser | null> {
-    return this.adminUserRepository.findOne({ where: { email } });
+    return this.adminUserRepository.findOneBy({ email });
   }
 
   /**
