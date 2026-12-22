@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { AcademicScheduleResult } from 'src/api/public/schedules/application/dtos/results/academic-schedule-result.dto';
-import { AcademicCalendarsRepository } from 'src/api/public/schedules/infrastructure/academic-calendars.repository';
+import { IAcademicCalendarsRepository } from 'src/api/public/schedules/infrastructure/academic-calendars.repository.interface';
 
 @Injectable()
 export class SchedulesService {
   private readonly UNDERGRADUATE_CALENDAR_TYPE = 1;
 
-  constructor(private readonly academicCalendarsRepository: AcademicCalendarsRepository) {}
+  constructor(private readonly academicCalendarsRepository: IAcademicCalendarsRepository) {}
 
   /**
    * 학사일정 조회

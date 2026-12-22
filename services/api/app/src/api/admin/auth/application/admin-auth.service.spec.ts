@@ -2,8 +2,8 @@ import { HttpException, UnauthorizedException } from '@nestjs/common';
 import * as argon2 from 'argon2';
 import { AdminSession } from 'src/api/admin/auth/domain/entities/admin-session.entity';
 import { AdminUser } from 'src/api/admin/auth/domain/entities/admin-user.entity';
-import { AdminSessionRepository } from 'src/api/admin/auth/infrastructure/admin-session.repository';
-import { AdminUserRepository } from 'src/api/admin/auth/infrastructure/admin-user.repository';
+import { IAdminSessionRepository } from 'src/api/admin/auth/infrastructure/admin-session.repository.interface';
+import { IAdminUserRepository } from 'src/api/admin/auth/infrastructure/admin-user.repository.interface';
 import {
   AdminAuthService,
   LOCK_DURATION_MS,
@@ -62,11 +62,11 @@ function setup(user: AdminUser | null = createUser()) {
     extend: jest.fn().mockResolvedValue(undefined),
     deleteById: jest.fn().mockResolvedValue(undefined),
     deleteByTokenHash: jest.fn().mockResolvedValue(undefined),
-    deleteExpiredOf: jest.fn().mockResolvedValue(undefined),
+    deleteByAdminUserIdAndExpiresAtLessThanEqual: jest.fn().mockResolvedValue(undefined),
   };
   const service = new AdminAuthService(
-    users as unknown as AdminUserRepository,
-    sessions as unknown as AdminSessionRepository,
+    users as unknown as IAdminUserRepository,
+    sessions as unknown as IAdminSessionRepository,
   );
   jest.spyOn(service as unknown as { now(): Date }, 'now').mockReturnValue(NOW);
   return { service, users, sessions };
@@ -88,7 +88,7 @@ describe('AdminAuthService.login', () => {
     );
     expect(sessions.create.mock.calls[0][1]).not.toBe(result.token);
     expect(users.clearFailuresIfUnlocked).toHaveBeenCalledWith(1, NOW);
-    expect(sessions.deleteExpiredOf).toHaveBeenCalledWith(1, NOW);
+    expect(sessions.deleteByAdminUserIdAndExpiresAtLessThanEqual).toHaveBeenCalledWith(1, NOW);
   });
 
   it('이메일의 대소문자와 앞뒤 공백은 무시한다', async () => {
@@ -156,7 +156,7 @@ describe('AdminAuthService.login', () => {
     expect(error).toBeInstanceOf(HttpException);
     expect(error.getStatus()).toBe(429);
     expect(error.message).toBe('로그인 시도가 너무 많아요. 15분 뒤에 다시 시도해 주세요.');
-    expect(sessions.deleteExpiredOf).not.toHaveBeenCalled();
+    expect(sessions.deleteByAdminUserIdAndExpiresAtLessThanEqual).not.toHaveBeenCalled();
     expect(sessions.create).not.toHaveBeenCalled();
   });
 

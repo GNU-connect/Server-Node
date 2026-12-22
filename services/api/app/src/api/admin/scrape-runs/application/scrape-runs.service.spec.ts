@@ -4,8 +4,8 @@ import {
   targetKey,
 } from 'src/api/admin/scrape-runs/application/scrape-runs.service';
 import { ScrapeRun } from 'src/api/admin/scrape-runs/domain/entities/scrape-run.entity';
-import { ScrapeRunRepository } from 'src/api/admin/scrape-runs/infrastructure/scrape-run.repository';
-import { ScrapeTargetsRepository } from 'src/api/admin/scrape-runs/infrastructure/scrape-targets.repository';
+import { IScrapeRunRepository } from 'src/api/admin/scrape-runs/infrastructure/scrape-run.repository.interface';
+import { IScrapeTargetsRepository } from 'src/api/admin/scrape-runs/infrastructure/scrape-targets.repository.interface';
 
 const ARAM = {
   id: '1',
@@ -38,8 +38,8 @@ function createRun(overrides: Partial<ScrapeRun>): ScrapeRun {
 }
 
 describe('ScrapeRunsService', () => {
-  let repository: jest.Mocked<ScrapeRunRepository>;
-  let targetsRepository: jest.Mocked<ScrapeTargetsRepository>;
+  let repository: jest.Mocked<IScrapeRunRepository>;
+  let targetsRepository: jest.Mocked<IScrapeTargetsRepository>;
   let service: ScrapeRunsService;
 
   beforeEach(() => {
@@ -51,10 +51,10 @@ describe('ScrapeRunsService', () => {
       findLatestPerTarget: jest.fn().mockResolvedValue([]),
       findLastSucceededPerTarget: jest.fn().mockResolvedValue([]),
       createPending: jest.fn(),
-    } as unknown as jest.Mocked<ScrapeRunRepository>;
+    } as unknown as jest.Mocked<IScrapeRunRepository>;
     targetsRepository = {
       findByType: jest.fn().mockResolvedValue(null),
-    } as unknown as jest.Mocked<ScrapeTargetsRepository>;
+    } as unknown as jest.Mocked<IScrapeTargetsRepository>;
     service = new ScrapeRunsService(repository, targetsRepository);
   });
 

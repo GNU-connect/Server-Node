@@ -21,14 +21,14 @@ export class CurrentUserInterceptor implements NestInterceptor {
         try {
           req.currentUser = (await this.usersService.findOne(userId)) || {
             id: userId,
-            campus: null,
-            department: null,
+            campusId: null,
+            departmentId: null,
           };
         } catch {
           req.currentUser = {
             id: userId,
-            campus: null,
-            department: null,
+            campusId: null,
+            departmentId: null,
           };
         }
       }

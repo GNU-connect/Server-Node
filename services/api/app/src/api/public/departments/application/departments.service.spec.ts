@@ -1,7 +1,7 @@
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Department } from 'src/api/public/departments/domain/entities/department.entity';
-import { DepartmentsRepository } from 'src/api/public/departments/infrastructure/departments.repository';
+import { IDepartmentsRepository } from 'src/api/public/departments/infrastructure/departments.repository.interface';
 import { DepartmentsService } from 'src/api/public/departments/application/departments.service';
 
 const makeDepartment = (overrides: Partial<Department> = {}): Department =>
@@ -13,7 +13,7 @@ const makeDepartment = (overrides: Partial<Department> = {}): Department =>
 
 describe('DepartmentsService', () => {
   let service: DepartmentsService;
-  let departmentsRepository: jest.Mocked<DepartmentsRepository>;
+  let departmentsRepository: jest.Mocked<IDepartmentsRepository>;
   let cacheManager: { get: jest.Mock; set: jest.Mock };
 
   beforeEach(async () => {
@@ -21,7 +21,7 @@ describe('DepartmentsService', () => {
       providers: [
         DepartmentsService,
         {
-          provide: DepartmentsRepository,
+          provide: IDepartmentsRepository,
           useValue: {
             findByCollegeId: jest.fn(),
           },
@@ -37,7 +37,7 @@ describe('DepartmentsService', () => {
     }).compile();
 
     service = module.get<DepartmentsService>(DepartmentsService);
-    departmentsRepository = module.get(DepartmentsRepository);
+    departmentsRepository = module.get(IDepartmentsRepository);
     cacheManager = module.get(CACHE_MANAGER);
   });
 

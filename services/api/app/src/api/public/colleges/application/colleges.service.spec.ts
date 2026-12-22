@@ -1,7 +1,7 @@
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Test, TestingModule } from '@nestjs/testing';
 import { College } from 'src/api/public/colleges/domain/entities/college.entity';
-import { CollegesRepository } from 'src/api/public/colleges/infrastructure/colleges.repository';
+import { ICollegesRepository } from 'src/api/public/colleges/infrastructure/colleges.repository.interface';
 import { CollegesService } from 'src/api/public/colleges/application/colleges.service';
 
 const makeCollege = (overrides: Partial<College> = {}): College =>
@@ -14,7 +14,7 @@ const makeCollege = (overrides: Partial<College> = {}): College =>
 
 describe('CollegesService', () => {
   let service: CollegesService;
-  let collegesRepository: jest.Mocked<CollegesRepository>;
+  let collegesRepository: jest.Mocked<ICollegesRepository>;
   let cacheManager: { get: jest.Mock; set: jest.Mock };
 
   beforeEach(async () => {
@@ -22,7 +22,7 @@ describe('CollegesService', () => {
       providers: [
         CollegesService,
         {
-          provide: CollegesRepository,
+          provide: ICollegesRepository,
           useValue: {
             findAll: jest.fn(),
           },
@@ -38,7 +38,7 @@ describe('CollegesService', () => {
     }).compile();
 
     service = module.get<CollegesService>(CollegesService);
-    collegesRepository = module.get(CollegesRepository);
+    collegesRepository = module.get(ICollegesRepository);
     cacheManager = module.get(CACHE_MANAGER);
   });
 
