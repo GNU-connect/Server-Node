@@ -11,6 +11,8 @@ import { CacheKey } from 'src/api/common/decorators/cache-key.decorator';
 export class CampusesService {
   readonly logger = new Logger(CampusesService.name);
 
+  private readonly SERVICE_CAMPUS_IDS = [1, 2, 3, 4];
+
   constructor(
     private readonly campusesRepository: CampusesRepository,
     @Inject(CACHE_MANAGER) readonly cacheManager: Cache,
@@ -20,7 +22,7 @@ export class CampusesService {
     key: () => 'campuses',
   })
   public async findAll(): Promise<CampusListResult> {
-    const campuses = await this.campusesRepository.findAll();
+    const campuses = await this.campusesRepository.findAllByIdIn(this.SERVICE_CAMPUS_IDS);
     return {
       campuses: campuses.map(campus => ({
         id: campus.id,

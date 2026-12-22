@@ -10,11 +10,11 @@ export class CampusesRepository {
     private readonly campusesRepository: Repository<Campus>,
   ) {}
 
-  findAll(): Promise<Campus[]> {
+  findAllByIdIn(campusIds: number[]): Promise<Campus[]> {
     return this.campusesRepository.find({
       select: ['id', 'name', 'thumbnailUrl'],
       where: {
-        id: In([1, 2, 3, 4]),
+        id: In(campusIds),
       },
     });
   }
