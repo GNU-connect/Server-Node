@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { DepartmentsModule } from 'src/api/public/departments/departments.module';
 import { CommonMessageFactory } from 'src/api/public/common/presentation/common-message.factory';
 import { NoticeCategory } from 'src/api/public/notices/domain/entities/notice-category.entity';
 import { Notice } from 'src/api/public/notices/domain/entities/notice.entity';
@@ -10,7 +11,7 @@ import { NoticesKakaoController } from 'src/api/public/notices/presentation/noti
 import { NoticesService } from 'src/api/public/notices/application/notices.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Notice, NoticeCategory])],
+  imports: [TypeOrmModule.forFeature([Notice, NoticeCategory]), DepartmentsModule],
   controllers: [NoticesKakaoController],
   providers: [
     NoticesService,
