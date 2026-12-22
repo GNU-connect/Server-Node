@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CafeteriaMessageFactory } from 'src/api/public/cafeterias/presentation/cafeteria-message.factory';
+import { CafeteriaDietsRepository } from 'src/api/public/cafeterias/infrastructure/cafeteria-diets.repository';
 import { CafeteriasRepository } from 'src/api/public/cafeterias/infrastructure/cafeterias.repository';
 import { CafeteriaDiet } from 'src/api/public/cafeterias/domain/entities/cafeteria-diet.entity';
 import { Cafeteria } from 'src/api/public/cafeterias/domain/entities/cafeteria.entity';
@@ -16,6 +17,7 @@ import { CafeteriasService } from 'src/api/public/cafeterias/application/cafeter
   providers: [
     CafeteriasService,
     CafeteriasRepository,
+    CafeteriaDietsRepository,
     CafeteriaMessageFactory,
     CampusMessageFactory,
   ],
