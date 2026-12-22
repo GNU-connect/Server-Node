@@ -8,16 +8,17 @@ const makeUser = (overrides: Partial<User> = {}): User =>
     id: 'kakao-user-id',
     campusId: 1,
     departmentId: 10,
-    campus: { id: 1, name: '가좌캠퍼스' } as any,
-    department: {
-      id: 10,
-      name: '컴퓨터공학부',
-      departmentEn: 'cse',
-      parentDepartmentId: null,
-      college: { id: 3, name: '공과대학' },
-    } as any,
     ...overrides,
   } as User);
+
+const campus = { id: 1, name: '가좌캠퍼스', thumbnailUrl: 'https://example.com/campus.jpg' };
+const department = {
+  id: 10,
+  name: '컴퓨터공학부',
+  collegeId: 3,
+  parentDepartmentId: null,
+};
+const college = { id: 3, name: '공과대학', thumbnailUrl: 'https://example.com/college.jpg' };
 
 describe('UsersService', () => {
   let service: UsersService;
@@ -65,7 +66,7 @@ describe('UsersService', () => {
     it('사용자 프로필을 구조화된 값으로 반환한다', () => {
       const user = makeUser();
 
-      const result = service.createProfileResult(user);
+      const result = service.createProfileResult(user, campus, college, department);
 
       expect(result).toEqual({
         userId: 'kakao-user-id',
@@ -85,9 +86,9 @@ describe('UsersService', () => {
     });
 
     it('캠퍼스와 학과가 없으면 null로 반환한다', () => {
-      const user = makeUser({ campus: null, department: null });
+      const user = makeUser();
 
-      const result = service.createProfileResult(user);
+      const result = service.createProfileResult(user, null, null, null);
 
       expect(result).toEqual({
         userId: 'kakao-user-id',

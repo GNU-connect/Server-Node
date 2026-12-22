@@ -19,12 +19,6 @@ export class UsersRepository {
       where: {
         id: userId,
       },
-      relations: {
-        campus: true,
-        department: {
-          college: true,
-        },
-      },
     });
   }
 }
