@@ -14,7 +14,7 @@ export class UsersRepository {
     return this.usersRepository.save(user);
   }
 
-  findOne(userId: string): Promise<User | null> {
+  findById(userId: string): Promise<User | null> {
     return this.usersRepository.findOne({
       where: {
         id: userId,

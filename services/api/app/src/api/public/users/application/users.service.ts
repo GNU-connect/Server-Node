@@ -12,7 +12,7 @@ export class UsersService {
   constructor(private readonly usersRepository: UsersRepository) {}
 
   public findOne(userId: string): Promise<User | null> {
-    return this.usersRepository.findOne(userId);
+    return this.usersRepository.findById(userId);
   }
 
   public createProfileResult(

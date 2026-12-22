@@ -71,7 +71,7 @@ export class AdminAuthService {
     if (!(await this.adminUserRepository.clearFailuresIfUnlocked(user.id, now))) {
       throw this.lockedError(now);
     }
-    await this.adminSessionRepository.deleteExpiredOf(user.id, now);
+    await this.adminSessionRepository.deleteByAdminUserIdAndExpiresAtLessThanEqual(user.id, now);
 
     const token = randomBytes(32).toString('hex');
     const expiresAt = new Date(now.getTime() + SESSION_TTL_MS);

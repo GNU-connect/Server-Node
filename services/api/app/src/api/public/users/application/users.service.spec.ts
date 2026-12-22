@@ -31,7 +31,7 @@ describe('UsersService', () => {
         {
           provide: UsersRepository,
           useValue: {
-            findOne: jest.fn(),
+            findById: jest.fn(),
             save: jest.fn(),
           },
         },
@@ -45,16 +45,16 @@ describe('UsersService', () => {
   describe('findOne', () => {
     it('userId로 사용자를 조회한다', async () => {
       const user = makeUser();
-      usersRepository.findOne.mockResolvedValue(user);
+      usersRepository.findById.mockResolvedValue(user);
 
       const result = await service.findOne('kakao-user-id');
 
-      expect(usersRepository.findOne).toHaveBeenCalledWith('kakao-user-id');
+      expect(usersRepository.findById).toHaveBeenCalledWith('kakao-user-id');
       expect(result).toBe(user);
     });
 
     it('존재하지 않는 사용자면 null을 반환한다', async () => {
-      usersRepository.findOne.mockResolvedValue(null);
+      usersRepository.findById.mockResolvedValue(null);
 
       const result = await service.findOne('unknown-id');
 

@@ -35,7 +35,10 @@ export class AdminSessionRepository {
     await this.adminSessionRepository.delete({ tokenHash });
   }
 
-  async deleteExpiredOf(adminUserId: number, now: Date): Promise<void> {
+  async deleteByAdminUserIdAndExpiresAtLessThanEqual(
+    adminUserId: number,
+    now: Date,
+  ): Promise<void> {
     await this.adminSessionRepository
       .createQueryBuilder()
       .delete()
