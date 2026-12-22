@@ -17,15 +17,10 @@ export class CafeteriasRepository {
   findCafeteriasByCampusId(campusId: number): Promise<Cafeteria[]> {
     return this.cafeteriaRepository.find({
       where: {
-        campus: {
-          id: campusId,
-        },
+        campusId,
       },
       order: {
         name: 'ASC',
-      },
-      relations: {
-        campus: true,
       },
     });
   }
@@ -34,9 +29,6 @@ export class CafeteriasRepository {
     return this.cafeteriaRepository.findOne({
       where: {
         id: cafeteriaId,
-      },
-      relations: {
-        campus: true,
       },
     });
   }

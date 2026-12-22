@@ -9,6 +9,6 @@ import { CampusesService } from 'src/api/public/campuses/application/campuses.se
   imports: [TypeOrmModule.forFeature([Campus])],
   controllers: [CampusesNativeController],
   providers: [CampusesService, CampusesRepository],
-  exports: [CampusesService],
+  exports: [CampusesService, CampusesRepository],
 })
 export class CampusesModule {}

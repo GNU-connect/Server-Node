@@ -4,6 +4,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { CafeteriaDiet } from 'src/api/public/cafeterias/domain/entities/cafeteria-diet.entity';
 import { Cafeteria } from 'src/api/public/cafeterias/domain/entities/cafeteria.entity';
 import { CafeteriasRepository } from 'src/api/public/cafeterias/infrastructure/cafeterias.repository';
+import { CampusesRepository } from 'src/api/public/campuses/infrastructure/campuses.repository';
 import { CafeteriasService } from 'src/api/public/cafeterias/application/cafeterias.service';
 
 const makeCafeteria = (overrides: Partial<Cafeteria> = {}): Cafeteria =>
@@ -11,13 +12,16 @@ const makeCafeteria = (overrides: Partial<Cafeteria> = {}): Cafeteria =>
     id: 1,
     name: '제1학생회관',
     thumbnailUrl: 'https://example.com/thumb.jpg',
-    campus: { id: 1, name: '가좌캠퍼스', thumbnailUrl: 'https://example.com/campus.jpg' },
+    campusId: 1,
     ...overrides,
   } as Cafeteria);
+
+const campus = { id: 1, name: '가좌캠퍼스', thumbnailUrl: 'https://example.com/campus.jpg' };
 
 describe('CafeteriasService', () => {
   let service: CafeteriasService;
   let cafeteriasRepository: jest.Mocked<CafeteriasRepository>;
+  let campusesRepository: { findById: jest.Mock };
   let cacheManager: { get: jest.Mock; set: jest.Mock };
 
   beforeEach(async () => {
@@ -33,6 +37,10 @@ describe('CafeteriasService', () => {
           },
         },
         {
+          provide: CampusesRepository,
+          useValue: { findById: jest.fn().mockResolvedValue(campus) },
+        },
+        {
           provide: CACHE_MANAGER,
           useValue: {
             get: jest.fn().mockResolvedValue(null),
@@ -44,6 +52,7 @@ describe('CafeteriasService', () => {
 
     service = module.get<CafeteriasService>(CafeteriasService);
     cafeteriasRepository = module.get(CafeteriasRepository);
+    campusesRepository = module.get(CampusesRepository);
     cacheManager = module.get(CACHE_MANAGER);
   });
 
@@ -67,6 +76,30 @@ describe('CafeteriasService', () => {
           },
         },
       ]);
+    });
+
+    it('캠퍼스 정보는 CampusesRepository로 조회한다', async () => {
+      cafeteriasRepository.findCafeteriasByCampusId.mockResolvedValue([makeCafeteria()]);
+
+      await service.getCafeterias(1);
+
+      expect(campusesRepository.findById).toHaveBeenCalledWith(1);
+    });
+
+    it('식당이 없으면 캠퍼스를 조회하지 않고 빈 목록을 반환한다', async () => {
+      cafeteriasRepository.findCafeteriasByCampusId.mockResolvedValue([]);
+
+      const result = await service.getCafeterias(1);
+
+      expect(result).toEqual({ cafeterias: [] });
+      expect(campusesRepository.findById).not.toHaveBeenCalled();
+    });
+
+    it('캠퍼스를 찾을 수 없으면 NotFoundException을 던진다', async () => {
+      cafeteriasRepository.findCafeteriasByCampusId.mockResolvedValue([makeCafeteria()]);
+      campusesRepository.findById.mockResolvedValue(null);
+
+      await expect(service.getCafeterias(1)).rejects.toThrow(NotFoundException);
     });
 
     it('cache hit이면 DB 조회 없이 캐시 값을 반환한다', async () => {

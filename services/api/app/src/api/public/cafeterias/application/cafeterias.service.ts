@@ -1,5 +1,6 @@
 import { Cache, CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { CampusesRepository } from 'src/api/public/campuses/infrastructure/campuses.repository';
 import { CacheKey } from 'src/api/common/decorators/cache-key.decorator';
 import {
   CafeteriaDietItemResult,
@@ -14,6 +15,7 @@ import { CafeteriasRepository } from 'src/api/public/cafeterias/infrastructure/c
 export class CafeteriasService {
   constructor(
     private readonly cafeteriasRepository: CafeteriasRepository,
+    private readonly campusesRepository: CampusesRepository,
     @Inject(CACHE_MANAGER) readonly cacheManager: Cache,
   ) {}
 
@@ -25,15 +27,26 @@ export class CafeteriasService {
   })
   public async getCafeterias(campusId: number): Promise<CafeteriaListResult> {
     const cafeterias = await this.cafeteriasRepository.findCafeteriasByCampusId(campusId);
+
+    if (cafeterias.length === 0) {
+      return { cafeterias: [] };
+    }
+
+    const campus = await this.campusesRepository.findById(campusId);
+
+    if (!campus) {
+      throw new NotFoundException(`캠퍼스(${campusId}) 정보를 찾을 수 없습니다.`);
+    }
+
     return {
       cafeterias: cafeterias.map(cafeteria => ({
         id: cafeteria.id,
         name: cafeteria.name,
         thumbnailUrl: cafeteria.thumbnailUrl,
         campus: {
-          id: cafeteria.campus.id,
-          name: cafeteria.campus.name,
-          thumbnailUrl: cafeteria.campus.thumbnailUrl,
+          id: campus.id,
+          name: campus.name,
+          thumbnailUrl: campus.thumbnailUrl,
         },
       })),
     };
@@ -59,6 +72,12 @@ export class CafeteriasService {
       throw new NotFoundException(`식당(${cafeteriaId}) 정보를 찾을 수 없습니다.`);
     }
 
+    const campus = await this.campusesRepository.findById(cafeteria.campusId);
+
+    if (!campus) {
+      throw new NotFoundException(`캠퍼스(${cafeteria.campusId}) 정보를 찾을 수 없습니다.`);
+    }
+
     const diets = await this.cafeteriasRepository.findCafeteriaDietsByCafeteriaId(
       cafeteriaId,
       date,
@@ -77,9 +96,9 @@ export class CafeteriasService {
         name: cafeteria.name,
         thumbnailUrl: cafeteria.thumbnailUrl,
         campus: {
-          id: cafeteria.campus.id,
-          name: cafeteria.campus.name,
-          thumbnailUrl: cafeteria.campus.thumbnailUrl,
+          id: campus.id,
+          name: campus.name,
+          thumbnailUrl: campus.thumbnailUrl,
         },
       },
       menuGroups: this.groupDietsByCategory(dietResults),
