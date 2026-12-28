@@ -5,7 +5,11 @@ on:
     branches:
       - main
     paths:
-      - 'admin/**'
+      - 'apps/admin/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.npmrc'
       - '.github/workflows/admin-cd.yml'
       - '.github/workflows/admin-ci.yml'
 
@@ -38,20 +42,19 @@ jobs:
       - name: Set up pnpm
         uses: pnpm/action-setup@v6
         with:
-          package_json_file: admin/package.json
+          package_json_file: package.json
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
-          cache-dependency-path: admin/pnpm-lock.yaml
+          cache-dependency-path: pnpm-lock.yaml
 
       - name: Build
-        working-directory: admin
         run: |
-          pnpm install --frozen-lockfile
-          pnpm build
+          pnpm install --frozen-lockfile --filter @connectgnu/admin...
+          pnpm --filter @connectgnu/admin build
 
       - name: Prepare release directory
         uses: appleboy/ssh-action@v1.2.5
@@ -69,9 +72,9 @@ jobs:
           host: ${{ secrets.API_SSH_HOST }}
           username: ${{ secrets.API_SSH_USERNAME }}
           key: ${{ secrets.API_SSH_PRIVATE_KEY }}
-          source: admin/dist/*
+          source: apps/admin/dist/*
           target: ${{ env.ADMIN_DIR }}/releases/${{ github.sha }}
-          strip_components: 2
+          strip_components: 3
 
       - name: Copy release script
         uses: appleboy/scp-action@v1.0.0
@@ -79,9 +82,9 @@ jobs:
           host: ${{ secrets.API_SSH_HOST }}
           username: ${{ secrets.API_SSH_USERNAME }}
           key: ${{ secrets.API_SSH_PRIVATE_KEY }}
-          source: admin/scripts/activate-release.sh
+          source: apps/admin/scripts/activate-release.sh
           target: ${{ env.ADMIN_DIR }}
-          strip_components: 2
+          strip_components: 3
 
       - name: Activate release
         uses: appleboy/ssh-action@v1.2.5
