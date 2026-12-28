@@ -1,4 +1,4 @@
-import { CookieOptions } from 'express';
+import type { CookieOptions } from 'express';
 import { SESSION_TTL_MS } from 'src/api/admin/auth/application/admin-auth.service';
 
 export const ADMIN_SESSION_COOKIE = 'admin_session';
