@@ -38,12 +38,11 @@
 
 | 경로 | 설명 | 상태 |
 | --- | --- | --- |
-| [`services/api/app`](./services/api/app) | 챗봇·어드민 API 서버 (NestJS) | 운영 중 |
-| [`services/api/batch`](./services/api/batch) | 교내 데이터 수집 배치 (NestJS Scheduler) | 운영 중 |
-| [`services/api/nginx`](./services/api/nginx) | 리버스 프록시 설정 | 운영 중 |
-| [`admin`](./admin) | 수집 상태 확인용 어드민 웹 (React, Vite) | 운영 중 |
+| [`apps/api`](./apps/api) | 챗봇·어드민 API 서버 (NestJS) | 운영 중 |
+| [`apps/batch`](./apps/batch) | 교내 데이터 수집 배치 (NestJS Scheduler) | 운영 중 |
+| [`apps/admin`](./apps/admin) | 수집 상태 확인용 어드민 웹 (React, Vite) | 운영 중 |
+| [`infra`](./infra) | 서버 배포 설정 (Docker Compose, Nginx) | 운영 중 |
 | [`supabase`](./supabase) | DB 마이그레이션과 시드 | 운영 중 |
-| [`mobile`](./mobile) | 모바일 앱 (Expo) | 잠정 중단 |
 
 ---
 
@@ -126,20 +125,22 @@
 ## 🔷 시작하기
 
 ```bash
-pnpm install                      # 루트 (husky, lint-staged)
+pnpm install                      # 루트에서 한 번만 (모든 앱 의존성, husky)
 
-# API 서버
-cd services/api/app
-pnpm install
 pnpm db:start                     # 로컬 Supabase(PostgreSQL) 실행
+
+# API 서버: 환경 변수는 apps/api/.env 에 둔다 (실행 위치 기준으로 읽는다)
+cd apps/api
 pnpm start:dev
 
-# 어드민 웹은 admin/README.md 참고
+# 어드민 웹은 apps/admin/README.md 참고
 ```
 
 ```bash
-pnpm test                         # 루트에서 API · 모바일 · 어드민 테스트 실행
+pnpm test                         # 루트에서 API · 배치 · 어드민 테스트 실행
 ```
+
+Docker로 개발 환경을 띄울 때는 `infra/.env.example`을 복사해 `infra/.env.local`을 만든 뒤 `docker compose -f infra/docker-compose.dev.yml up`을 실행한다.
 
 ---
 

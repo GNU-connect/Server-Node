@@ -5,8 +5,8 @@
 ## 실행
 
 ```bash
-cd admin
-pnpm install
+cd apps/admin
+pnpm install                   # 루트에서 이미 설치했다면 생략 가능
 cp .env.example .env.local   # 운영 서버에 붙이려면 VITE_API_TARGET=https://admin.connectgnu.kro.kr
 pnpm dev                      # http://localhost:5173
 ```
@@ -19,7 +19,7 @@ pnpm dev                      # http://localhost:5173
 read -s ADMIN_SEED_PASSWORD; export ADMIN_SEED_PASSWORD
 docker compose exec -e ADMIN_SEED_EMAIL=admin@example.com -e ADMIN_SEED_PASSWORD app node dist/scripts/seed-admin.js
 
-# 로컬 (services/api/app에서 pnpm build 뒤에)
+# 로컬 (apps/api에서 pnpm build 뒤에)
 # 스크립트는 .env를 읽지 않으므로 DB_HOST, DB_PORT, DB_USERNAME, DB_PASSWORD, DB_DATABASE도 설정돼 있어야 해요.
 read -s ADMIN_SEED_PASSWORD; export ADMIN_SEED_PASSWORD
 ADMIN_SEED_EMAIL=admin@example.com node --env-file=.env dist/scripts/seed-admin.js
