@@ -3,11 +3,11 @@ import {
   NoticeCategoryResult,
   NoticeListResult,
 } from 'src/api/public/notices/application/dtos/results/notice-list-result.dto';
-import { NoticeCategoriesRepository } from 'src/api/public/notices/infrastructure/notice-categories.repository';
+import { INoticeCategoriesRepository } from 'src/api/public/notices/infrastructure/notice-categories.repository.interface';
 import { NoticeCategory } from 'src/api/public/notices/domain/entities/notice-category.entity';
 import { Notice } from 'src/api/public/notices/domain/entities/notice.entity';
-import { NoticesRepository } from 'src/api/public/notices/infrastructure/notices.repository';
-import { User } from 'src/api/public/users/domain/entities/users.entity';
+import { INoticesRepository } from 'src/api/public/notices/infrastructure/notices.repository.interface';
+import { DepartmentDetailResult } from 'src/api/public/departments/application/dtos/results/department-detail-result.dto';
 
 @Injectable()
 export class NoticesService {
@@ -18,8 +18,8 @@ export class NoticesService {
   private readonly DEFAULT_LIMIT_PER_CATEGORY = 10;
 
   constructor(
-    private readonly noticesRepository: NoticesRepository,
-    private readonly noticeCategoriesRepository: NoticeCategoriesRepository,
+    private readonly noticesRepository: INoticesRepository,
+    private readonly noticeCategoriesRepository: INoticeCategoriesRepository,
   ) {}
 
   /**
@@ -60,21 +60,18 @@ export class NoticesService {
 
   /**
    * 학과 공지사항 조회
-   * @param user 현재 사용자 (department 미설정 시 빈 Map 반환)
+   * @param department 사용자의 학과 (id, parentDepartmentId 사용)
    * @returns 카테고리별 공지사항 Map
    */
   async getDepartmentNotices(
-    user: User,
+    department: Pick<DepartmentDetailResult, 'id' | 'parentDepartmentId'>,
     options?: { limitPerCategory?: number },
   ): Promise<NoticeListResult> {
-    if (!user.department) {
-      return { categories: [] };
-    }
     const limitPerCategory = options?.limitPerCategory ?? this.DEFAULT_LIMIT_PER_CATEGORY;
 
-    const departmentIds: number[] = [user.department.id];
-    if (user.department.parentDepartmentId) {
-      departmentIds.push(user.department.parentDepartmentId);
+    const departmentIds: number[] = [department.id];
+    if (department.parentDepartmentId) {
+      departmentIds.push(department.parentDepartmentId);
     }
 
     const categories = await this.noticeCategoriesRepository.findByDepartmentIds(departmentIds);

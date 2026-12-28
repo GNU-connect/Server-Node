@@ -1,4 +1,4 @@
-import { ScrapeTargetMeta } from 'src/api/admin/scrape-runs/infrastructure/scrape-targets.repository';
+import { ScrapeTargetMeta } from 'src/api/admin/scrape-runs/infrastructure/scrape-targets.repository.interface';
 import {
   ScrapeRun,
   ScrapeRunType,

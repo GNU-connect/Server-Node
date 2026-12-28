@@ -17,7 +17,7 @@ import {
   targetKey,
 } from 'src/api/admin/scrape-runs/application/scrape-runs.service';
 import { ScrapeRun } from 'src/api/admin/scrape-runs/domain/entities/scrape-run.entity';
-import { ScrapeTargetMeta } from 'src/api/admin/scrape-runs/infrastructure/scrape-targets.repository';
+import { ScrapeTargetMeta } from 'src/api/admin/scrape-runs/infrastructure/scrape-targets.repository.interface';
 import { NativeResponseDto } from 'src/api/common/dtos/native-response.dto';
 import { CreateScrapeRunRequestDto } from './dtos/requests/create-scrape-run-request.dto';
 import { ListScrapeRunsQueryDto } from './dtos/requests/list-scrape-runs-query.dto';

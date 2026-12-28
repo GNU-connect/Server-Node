@@ -40,7 +40,7 @@ export class CafeteriasKakaoController {
     @ClientExtra(ListCafeteriaRequestDto) extra: ListCafeteriaRequestDto,
   ) {
     const requestedCampusId = extra.campusId;
-    const userCampusId = user.campus?.id;
+    const userCampusId = user.campusId;
 
     // '더보기' 버튼 또는 캠퍼스 미설정 → 캠퍼스 선택 카드 반환
     if (

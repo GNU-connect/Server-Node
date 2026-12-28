@@ -10,7 +10,7 @@ import {
 import {
   ScrapeTargetMeta,
   targetNameOf,
-} from 'src/api/admin/scrape-runs/infrastructure/scrape-targets.repository';
+} from 'src/api/admin/scrape-runs/infrastructure/scrape-targets.repository.interface';
 
 export class ScrapeTargetMetaResponseDto implements ScrapeTargetMeta {
   @ApiProperty({ example: '캠퍼스' })

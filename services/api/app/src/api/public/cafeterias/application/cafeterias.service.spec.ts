@@ -3,7 +3,9 @@ import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { CafeteriaDiet } from 'src/api/public/cafeterias/domain/entities/cafeteria-diet.entity';
 import { Cafeteria } from 'src/api/public/cafeterias/domain/entities/cafeteria.entity';
-import { CafeteriasRepository } from 'src/api/public/cafeterias/infrastructure/cafeterias.repository';
+import { ICafeteriaDietsRepository } from 'src/api/public/cafeterias/infrastructure/cafeteria-diets.repository.interface';
+import { ICafeteriasRepository } from 'src/api/public/cafeterias/infrastructure/cafeterias.repository.interface';
+import { ICampusesRepository } from 'src/api/public/campuses/infrastructure/campuses.repository.interface';
 import { CafeteriasService } from 'src/api/public/cafeterias/application/cafeterias.service';
 
 const makeCafeteria = (overrides: Partial<Cafeteria> = {}): Cafeteria =>
@@ -11,13 +13,17 @@ const makeCafeteria = (overrides: Partial<Cafeteria> = {}): Cafeteria =>
     id: 1,
     name: '제1학생회관',
     thumbnailUrl: 'https://example.com/thumb.jpg',
-    campus: { id: 1, name: '가좌캠퍼스', thumbnailUrl: 'https://example.com/campus.jpg' },
+    campusId: 1,
     ...overrides,
   } as Cafeteria);
 
+const campus = { id: 1, name: '가좌캠퍼스', thumbnailUrl: 'https://example.com/campus.jpg' };
+
 describe('CafeteriasService', () => {
   let service: CafeteriasService;
-  let cafeteriasRepository: jest.Mocked<CafeteriasRepository>;
+  let cafeteriasRepository: jest.Mocked<ICafeteriasRepository>;
+  let cafeteriaDietsRepository: jest.Mocked<ICafeteriaDietsRepository>;
+  let campusesRepository: { findById: jest.Mock };
   let cacheManager: { get: jest.Mock; set: jest.Mock };
 
   beforeEach(async () => {
@@ -25,12 +31,21 @@ describe('CafeteriasService', () => {
       providers: [
         CafeteriasService,
         {
-          provide: CafeteriasRepository,
+          provide: ICafeteriasRepository,
           useValue: {
-            findCafeteriasByCampusId: jest.fn(),
-            findCafeteriaById: jest.fn(),
-            findCafeteriaDietsByCafeteriaId: jest.fn(),
+            findByCampusId: jest.fn(),
+            findById: jest.fn(),
           },
+        },
+        {
+          provide: ICafeteriaDietsRepository,
+          useValue: {
+            findByCafeteriaIdAndDateAndTime: jest.fn(),
+          },
+        },
+        {
+          provide: ICampusesRepository,
+          useValue: { findById: jest.fn().mockResolvedValue(campus) },
         },
         {
           provide: CACHE_MANAGER,
@@ -43,18 +58,20 @@ describe('CafeteriasService', () => {
     }).compile();
 
     service = module.get<CafeteriasService>(CafeteriasService);
-    cafeteriasRepository = module.get(CafeteriasRepository);
+    cafeteriasRepository = module.get(ICafeteriasRepository);
+    cafeteriaDietsRepository = module.get(ICafeteriaDietsRepository);
+    campusesRepository = module.get(ICampusesRepository);
     cacheManager = module.get(CACHE_MANAGER);
   });
 
   describe('getCafeterias', () => {
     it('캠퍼스 ID로 식당 목록을 반환한다', async () => {
       const cafeterias = [makeCafeteria()];
-      cafeteriasRepository.findCafeteriasByCampusId.mockResolvedValue(cafeterias);
+      cafeteriasRepository.findByCampusId.mockResolvedValue(cafeterias);
 
       const result = await service.getCafeterias(1);
 
-      expect(cafeteriasRepository.findCafeteriasByCampusId).toHaveBeenCalledWith(1);
+      expect(cafeteriasRepository.findByCampusId).toHaveBeenCalledWith(1);
       expect(result.cafeterias).toEqual([
         {
           id: 1,
@@ -69,6 +86,30 @@ describe('CafeteriasService', () => {
       ]);
     });
 
+    it('캠퍼스 정보는 CampusesRepository로 조회한다', async () => {
+      cafeteriasRepository.findByCampusId.mockResolvedValue([makeCafeteria()]);
+
+      await service.getCafeterias(1);
+
+      expect(campusesRepository.findById).toHaveBeenCalledWith(1);
+    });
+
+    it('식당이 없으면 캠퍼스를 조회하지 않고 빈 목록을 반환한다', async () => {
+      cafeteriasRepository.findByCampusId.mockResolvedValue([]);
+
+      const result = await service.getCafeterias(1);
+
+      expect(result).toEqual({ cafeterias: [] });
+      expect(campusesRepository.findById).not.toHaveBeenCalled();
+    });
+
+    it('캠퍼스를 찾을 수 없으면 NotFoundException을 던진다', async () => {
+      cafeteriasRepository.findByCampusId.mockResolvedValue([makeCafeteria()]);
+      campusesRepository.findById.mockResolvedValue(null);
+
+      await expect(service.getCafeterias(1)).rejects.toThrow(NotFoundException);
+    });
+
     it('cache hit이면 DB 조회 없이 캐시 값을 반환한다', async () => {
       const cachedResult = { cafeterias: [makeCafeteria()] };
       cacheManager.get.mockResolvedValue(cachedResult);
@@ -76,7 +117,7 @@ describe('CafeteriasService', () => {
       const result = await service.getCafeterias(1);
 
       expect(result).toBe(cachedResult);
-      expect(cafeteriasRepository.findCafeteriasByCampusId).not.toHaveBeenCalled();
+      expect(cafeteriasRepository.findByCampusId).not.toHaveBeenCalled();
     });
   });
 
@@ -93,8 +134,8 @@ describe('CafeteriasService', () => {
           dishType: '국',
         } as any,
       ];
-      cafeteriasRepository.findCafeteriaById.mockResolvedValue(cafeteria);
-      cafeteriasRepository.findCafeteriaDietsByCafeteriaId.mockResolvedValue(diets);
+      cafeteriasRepository.findById.mockResolvedValue(cafeteria);
+      cafeteriaDietsRepository.findByCafeteriaIdAndDateAndTime.mockResolvedValue(diets);
 
       const result = await service.getCafeteriaDiet(5, date, '점심');
 
@@ -116,7 +157,7 @@ describe('CafeteriasService', () => {
       ]);
       expect(result.time).toBe('점심');
       expect(result.date).toBe(date);
-      expect(cafeteriasRepository.findCafeteriaDietsByCafeteriaId).toHaveBeenCalledWith(
+      expect(cafeteriaDietsRepository.findByCafeteriaIdAndDateAndTime).toHaveBeenCalledWith(
         5,
         date,
         '점심',
@@ -156,8 +197,8 @@ describe('CafeteriasService', () => {
           dishType: '볶음',
         } as any,
       ];
-      cafeteriasRepository.findCafeteriaById.mockResolvedValue(cafeteria);
-      cafeteriasRepository.findCafeteriaDietsByCafeteriaId.mockResolvedValue(diets);
+      cafeteriasRepository.findById.mockResolvedValue(cafeteria);
+      cafeteriaDietsRepository.findByCafeteriaIdAndDateAndTime.mockResolvedValue(diets);
 
       const result = await service.getCafeteriaDiet(1, date, '점심');
 
@@ -179,8 +220,8 @@ describe('CafeteriasService', () => {
 
     it('식당을 찾을 수 없으면 NotFoundException을 던진다', async () => {
       const date = new Date('2026-04-21T00:00:00.000Z');
-      cafeteriasRepository.findCafeteriaById.mockResolvedValue(null);
-      cafeteriasRepository.findCafeteriaDietsByCafeteriaId.mockResolvedValue([]);
+      cafeteriasRepository.findById.mockResolvedValue(null);
+      cafeteriaDietsRepository.findByCafeteriaIdAndDateAndTime.mockResolvedValue([]);
 
       await expect(service.getCafeteriaDiet(999, date, '점심')).rejects.toThrow(NotFoundException);
     });
@@ -188,12 +229,12 @@ describe('CafeteriasService', () => {
     it('cache miss이면 DB를 조회하고 결과를 캐시에 저장한다', async () => {
       const date = new Date('2026-04-21T00:00:00.000Z');
       cacheManager.get.mockResolvedValue(null);
-      cafeteriasRepository.findCafeteriaById.mockResolvedValue(makeCafeteria());
-      cafeteriasRepository.findCafeteriaDietsByCafeteriaId.mockResolvedValue([]);
+      cafeteriasRepository.findById.mockResolvedValue(makeCafeteria());
+      cafeteriaDietsRepository.findByCafeteriaIdAndDateAndTime.mockResolvedValue([]);
 
       const result = await service.getCafeteriaDiet(1, date, '점심');
 
-      expect(cafeteriasRepository.findCafeteriaById).toHaveBeenCalledWith(1);
+      expect(cafeteriasRepository.findById).toHaveBeenCalledWith(1);
       expect(cacheManager.set).toHaveBeenCalledWith('diet:1:2026-04-21:점심', result);
     });
   });

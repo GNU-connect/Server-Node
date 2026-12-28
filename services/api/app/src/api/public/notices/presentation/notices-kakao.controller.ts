@@ -3,6 +3,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { ApiSkillBody } from 'src/api/common/decorators/api-skill-body.decorator';
 import { ResponseDTO } from 'src/api/common/dtos/response.dto';
 import { OpenBuilderExceptionFilter } from 'src/api/common/filters/open-builder-exception.filter';
+import { DepartmentsService } from 'src/api/public/departments/application/departments.service';
 import { CommonMessageFactory } from 'src/api/public/common/presentation/common-message.factory';
 import { NoticeMessageFactory } from 'src/api/public/notices/presentation/notice-message.factory';
 import { CurrentUser } from 'src/api/public/users/presentation/decorators/current-user.decorator';
@@ -23,6 +24,7 @@ export class NoticesKakaoController {
     private readonly noticesService: NoticesService,
     private readonly noticeMessageFactory: NoticeMessageFactory,
     private readonly commonMessageFactory: CommonMessageFactory,
+    private readonly departmentsService: DepartmentsService,
   ) {}
 
   @Post('university')
@@ -45,12 +47,16 @@ export class NoticesKakaoController {
   @FetchCurrentUser()
   @ApiSkillBody(ListDepartmentNoticeRequestDto)
   async listDepartmentNotices(@CurrentUser() user: User) {
-    if (!user.department) {
+    const department = user.departmentId
+      ? await this.departmentsService.findById(user.departmentId)
+      : null;
+
+    if (!department) {
       const template = this.commonMessageFactory.createDepartmentAuthRequiredMessage();
       return new ResponseDTO(template);
     }
 
-    const result = await this.noticesService.getDepartmentNotices(user, {
+    const result = await this.noticesService.getDepartmentNotices(department, {
       limitPerCategory: KAKAO_NOTICE_CAROUSEL_ITEM_LIMIT,
     });
 

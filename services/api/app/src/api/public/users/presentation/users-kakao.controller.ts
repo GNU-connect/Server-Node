@@ -44,8 +44,13 @@ export class UsersKakaoController {
 
   @Post('profile/get')
   @FetchCurrentUser()
-  getProfile(@CurrentUser() user: User): ResponseDTO {
-    const result = this.usersService.createProfileResult(user);
+  async getProfile(@CurrentUser() user: User): Promise<ResponseDTO> {
+    const [campus, department] = await Promise.all([
+      user.campusId ? this.campusesService.findById(user.campusId) : null,
+      user.departmentId ? this.departmentsService.findById(user.departmentId) : null,
+    ]);
+    const college = department ? await this.collegesService.findById(department.collegeId) : null;
+    const result = this.usersService.createProfileResult(user, campus, college, department);
     const template = this.userMessageFactory.createProfileMessage(result);
     return new ResponseDTO(template);
   }

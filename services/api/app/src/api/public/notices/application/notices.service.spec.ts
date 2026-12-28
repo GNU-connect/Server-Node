@@ -1,9 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { NoticeCategoriesRepository } from 'src/api/public/notices/infrastructure/notice-categories.repository';
+import { INoticeCategoriesRepository } from 'src/api/public/notices/infrastructure/notice-categories.repository.interface';
 import { NoticeCategory } from 'src/api/public/notices/domain/entities/notice-category.entity';
 import { Notice } from 'src/api/public/notices/domain/entities/notice.entity';
-import { NoticesRepository } from 'src/api/public/notices/infrastructure/notices.repository';
-import { User } from 'src/api/public/users/domain/entities/users.entity';
+import { INoticesRepository } from 'src/api/public/notices/infrastructure/notices.repository.interface';
 import { NoticesService } from 'src/api/public/notices/application/notices.service';
 
 const makeCategory = (overrides: Partial<NoticeCategory> = {}): NoticeCategory =>
@@ -30,36 +29,33 @@ const makeNotice = (overrides: Partial<Notice> = {}): Notice =>
     ...overrides,
   } as Notice);
 
-const makeUser = (overrides: Partial<User> = {}): User =>
-  ({
-    id: 'kakao-user-id',
-    campus: { id: 1, name: '가좌캠퍼스' } as any,
-    department: {
-      id: 10,
-      name: '컴퓨터공학부',
-      departmentEn: 'cse',
-      parentDepartmentId: null,
-    } as any,
-    ...overrides,
-  } as User);
+const makeDepartment = (
+  overrides: Partial<{ id: number; parentDepartmentId: number | null }> = {},
+) => ({
+  id: 10,
+  name: '컴퓨터공학부',
+  parentDepartmentId: null as number | null,
+  collegeId: 3,
+  ...overrides,
+});
 
 describe('NoticesService', () => {
   let service: NoticesService;
-  let noticesRepository: jest.Mocked<NoticesRepository>;
-  let noticeCategoriesRepository: jest.Mocked<NoticeCategoriesRepository>;
+  let noticesRepository: jest.Mocked<INoticesRepository>;
+  let noticeCategoriesRepository: jest.Mocked<INoticeCategoriesRepository>;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         NoticesService,
         {
-          provide: NoticesRepository,
+          provide: INoticesRepository,
           useValue: {
             findRecentByCategoryIds: jest.fn(),
           },
         },
         {
-          provide: NoticeCategoriesRepository,
+          provide: INoticeCategoriesRepository,
           useValue: {
             findByDepartmentIdAndCategories: jest.fn(),
             findByDepartmentIds: jest.fn(),
@@ -69,8 +65,8 @@ describe('NoticesService', () => {
     }).compile();
 
     service = module.get<NoticesService>(NoticesService);
-    noticesRepository = module.get(NoticesRepository);
-    noticeCategoriesRepository = module.get(NoticeCategoriesRepository);
+    noticesRepository = module.get(INoticesRepository);
+    noticeCategoriesRepository = module.get(INoticeCategoriesRepository);
   });
 
   describe('getUniversityNotices', () => {
@@ -188,59 +184,44 @@ describe('NoticesService', () => {
   });
 
   describe('getDepartmentNotices', () => {
-    it('user.department가 null이면 빈 목록을 반환한다', async () => {
-      const user = makeUser({ department: null });
-
-      const result = await service.getDepartmentNotices(user);
-
-      expect(result.categories).toHaveLength(0);
-    });
-
     it('카테고리가 없으면 빈 목록을 반환한다', async () => {
-      const user = makeUser();
+      const department = makeDepartment();
       noticeCategoriesRepository.findByDepartmentIds.mockResolvedValue([]);
 
-      const result = await service.getDepartmentNotices(user);
+      const result = await service.getDepartmentNotices(department);
 
       expect(result.categories).toHaveLength(0);
     });
 
     it('공지사항이 없으면 빈 목록을 반환한다', async () => {
-      const user = makeUser();
+      const department = makeDepartment();
       const category = makeCategory({ id: 1 });
       noticeCategoriesRepository.findByDepartmentIds.mockResolvedValue([category]);
       noticesRepository.findRecentByCategoryIds.mockResolvedValue(new Map());
 
-      const result = await service.getDepartmentNotices(user);
+      const result = await service.getDepartmentNotices(department);
 
       expect(result.categories).toHaveLength(0);
     });
 
     it('공지가 있으면 카테고리별 공지 목록을 반환한다', async () => {
-      const user = makeUser();
+      const department = makeDepartment();
       const category = makeCategory({ id: 1 });
       const noticeMap = new Map([[1, [makeNotice()]]]);
 
       noticeCategoriesRepository.findByDepartmentIds.mockResolvedValue([category]);
       noticesRepository.findRecentByCategoryIds.mockResolvedValue(noticeMap);
 
-      const result = await service.getDepartmentNotices(user);
+      const result = await service.getDepartmentNotices(department);
 
       expect(result.categories).toHaveLength(1);
     });
 
     it('parentDepartmentId가 있으면 departmentIds에 부모 학과 ID도 포함된다', async () => {
-      const user = makeUser({
-        department: {
-          id: 10,
-          name: '컴퓨터공학부',
-          departmentEn: 'cse',
-          parentDepartmentId: 5,
-        } as any,
-      });
+      const department = makeDepartment({ parentDepartmentId: 5 });
       noticeCategoriesRepository.findByDepartmentIds.mockResolvedValue([]);
 
-      await service.getDepartmentNotices(user);
+      await service.getDepartmentNotices(department);
 
       expect(noticeCategoriesRepository.findByDepartmentIds).toHaveBeenCalledWith(
         expect.arrayContaining([10, 5]),
@@ -248,39 +229,32 @@ describe('NoticesService', () => {
     });
 
     it('parentDepartmentId가 없으면 자신의 학과 ID만 포함된다', async () => {
-      const user = makeUser({
-        department: {
-          id: 10,
-          name: '컴퓨터공학부',
-          departmentEn: 'cse',
-          parentDepartmentId: null,
-        } as any,
-      });
+      const department = makeDepartment({ parentDepartmentId: null });
       noticeCategoriesRepository.findByDepartmentIds.mockResolvedValue([]);
 
-      await service.getDepartmentNotices(user);
+      await service.getDepartmentNotices(department);
 
       expect(noticeCategoriesRepository.findByDepartmentIds).toHaveBeenCalledWith([10]);
     });
 
     it('기본 limitPerCategory 10으로 학과 공지사항을 조회한다', async () => {
-      const user = makeUser();
+      const department = makeDepartment();
       const category = makeCategory({ id: 1 });
       noticeCategoriesRepository.findByDepartmentIds.mockResolvedValue([category]);
       noticesRepository.findRecentByCategoryIds.mockResolvedValue(new Map());
 
-      await service.getDepartmentNotices(user);
+      await service.getDepartmentNotices(department);
 
       expect(noticesRepository.findRecentByCategoryIds).toHaveBeenCalledWith([1], 10);
     });
 
     it('limitPerCategory 옵션으로 학과 공지사항 조회 개수를 변경한다', async () => {
-      const user = makeUser();
+      const department = makeDepartment();
       const category = makeCategory({ id: 1 });
       noticeCategoriesRepository.findByDepartmentIds.mockResolvedValue([category]);
       noticesRepository.findRecentByCategoryIds.mockResolvedValue(new Map());
 
-      await service.getDepartmentNotices(user, { limitPerCategory: 10 });
+      await service.getDepartmentNotices(department, { limitPerCategory: 10 });
 
       expect(noticesRepository.findRecentByCategoryIds).toHaveBeenCalledWith([1], 10);
     });

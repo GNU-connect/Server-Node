@@ -2,9 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { AcademicCalendar } from 'src/api/public/schedules/domain/entities/academic-calendar.entity';
+import { IAcademicCalendarsRepository } from 'src/api/public/schedules/infrastructure/academic-calendars.repository.interface';
 
 @Injectable()
-export class AcademicCalendarsRepository {
+export class AcademicCalendarsRepository implements IAcademicCalendarsRepository {
   constructor(
     @InjectRepository(AcademicCalendar)
     private readonly academicCalendarRepository: Repository<AcademicCalendar>,

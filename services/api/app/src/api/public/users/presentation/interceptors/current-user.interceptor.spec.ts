@@ -105,8 +105,8 @@ describe('CurrentUserInterceptor', () => {
         const req = ctx.switchToHttp().getRequest();
         expect(req.currentUser).toEqual({
           id: 'user-123',
-          campus: null,
-          department: null,
+          campusId: null,
+          departmentId: null,
         });
       });
     });
@@ -170,8 +170,8 @@ describe('CurrentUserInterceptor', () => {
         const req = ctx.switchToHttp().getRequest();
         expect(req.currentUser).toEqual({
           id: 'user-123',
-          campus: null,
-          department: null,
+          campusId: null,
+          departmentId: null,
         });
       });
     });
