@@ -25,8 +25,7 @@
     "db:pull": "pnpm supabase db pull",
     "db:push": "pnpm supabase db push",
     "db:migration": "pnpm supabase migration up",
-    "db:reset": "pnpm supabase db reset",
-    "db:seed": "psql postgresql://postgres:postgres@localhost:54322/postgres -f supabase/seeds/seed.sql"
+    "db:reset": "pnpm supabase db reset"
   },
   "dependencies": {
     "@nestjs/cache-manager": "^2.3.0",
