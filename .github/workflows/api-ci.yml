@@ -50,6 +50,9 @@ jobs:
       - name: Run Lint
         run: pnpm lint:check
 
+      - name: Run Knip
+        run: pnpm knip
+
       - name: Run Tests
         run: pnpm test
 
