@@ -12,13 +12,13 @@ services:
 
   app:
     build:
-      context: ./app
+      context: ..
+      dockerfile: apps/api/Dockerfile
       target: dev
     env_file:
       - .env.local
     volumes:
-      - ./app:/app
-      - /app/node_modules
+      - ../apps/api/src:/app/apps/api/src
     restart: always
     ports:
       - '3000:3000'
@@ -29,7 +29,8 @@ services:
   # 같은 폴더의 .env(운영 DB 값)가 ${VAR} 치환으로 섞이지 않도록 값을 그대로 적는다.
   batch:
     build:
-      context: ./batch
+      context: ..
+      dockerfile: apps/batch/Dockerfile
       target: prod
     restart: 'no'
     environment:
