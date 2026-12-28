@@ -42,7 +42,7 @@ export interface ItemListSummary {
   description: string;
 }
 
-export interface Link {
+interface Link {
   web?: string;
 }
 

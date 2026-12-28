@@ -1,14 +1,14 @@
-export interface UserProfileCampusResult {
+interface UserProfileCampusResult {
   id: number;
   name: string;
 }
 
-export interface UserProfileCollegeResult {
+interface UserProfileCollegeResult {
   id: number;
   name: string;
 }
 
-export interface UserProfileDepartmentResult {
+interface UserProfileDepartmentResult {
   id: number;
   name: string;
 }

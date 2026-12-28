@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="./mobile/assets/images/icon.png" alt="커넥트 지누 아이콘" width="80" height="80">
+  <img src="./docs/assets/icon.png" alt="커넥트 지누 아이콘" width="80" height="80">
   <h2>커넥트 지누</h2>
 </div>
 

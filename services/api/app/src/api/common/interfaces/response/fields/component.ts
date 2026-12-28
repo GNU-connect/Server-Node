@@ -37,7 +37,7 @@ export interface SimpleText {
   };
 }
 
-export interface SimpleImage {
+interface SimpleImage {
   simpleImage: {
     imageUrl: string;
     altText: string;
@@ -61,7 +61,7 @@ export interface BasicCard {
   };
 }
 
-export interface CommerceCard {
+interface CommerceCard {
   commerceCard: {
     title?: string;
     description?: string;
@@ -84,7 +84,7 @@ export interface ListCard {
   };
 }
 
-export interface ItemCard {
+interface ItemCard {
   itemCard: {
     thumbnail?: Thumbnail;
     head?: Head;

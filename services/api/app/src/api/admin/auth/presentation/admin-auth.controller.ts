@@ -10,7 +10,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiCookieAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import { AdminAuthService } from 'src/api/admin/auth/application/admin-auth.service';
 import { AdminRequest, AdminSessionGuard } from 'src/api/admin/common/guards/admin-session.guard';
 import { NativeResponseDto } from 'src/api/common/dtos/native-response.dto';

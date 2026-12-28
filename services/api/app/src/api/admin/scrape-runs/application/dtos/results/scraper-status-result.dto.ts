@@ -4,7 +4,7 @@ import {
   ScrapeRunType,
 } from 'src/api/admin/scrape-runs/domain/entities/scrape-run.entity';
 
-export interface ScraperTargetStatusResult {
+interface ScraperTargetStatusResult {
   target: string;
   targetName: string;
   targetMeta: ScrapeTargetMeta[];

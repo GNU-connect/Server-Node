@@ -1,4 +1,4 @@
-export interface ShuttleRouteResult {
+interface ShuttleRouteResult {
   routeName: string;
   updatedAt: Date;
 }

@@ -7,7 +7,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import * as Sentry from '@sentry/node';
-import { Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import { ResponseDTO } from 'src/api/common/dtos/response.dto';
 import { createSimpleText } from 'src/api/common/utils/component';
 

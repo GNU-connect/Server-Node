@@ -1,4 +1,4 @@
-export interface DepartmentItemResult {
+interface DepartmentItemResult {
   id: number;
   name: string;
 }
