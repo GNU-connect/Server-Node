@@ -75,6 +75,16 @@ describe('CacheKey 데코레이터 (실제 CacheModule 사용)', () => {
     expect(service.calls).toBe(2);
   });
 
+  it('모듈 기본 ttl(1시간, ms)이 적용되어 만료 시각이 약 1시간 뒤다', async () => {
+    await service.byId(1);
+
+    const expiresAt = await service.cacheManager.ttl('sample:1');
+    const remainingMs = (expiresAt as number) - Date.now();
+
+    expect(remainingMs).toBeGreaterThan(60 * 60 * 1000 - 5000);
+    expect(remainingMs).toBeLessThanOrEqual(60 * 60 * 1000);
+  });
+
   it('null 결과는 캐시된 값으로 취급하지 않아 매번 원본을 실행한다', async () => {
     await service.nullish();
     await service.nullish();
