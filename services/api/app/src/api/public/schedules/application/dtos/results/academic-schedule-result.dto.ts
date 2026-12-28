@@ -1,4 +1,4 @@
-export interface AcademicScheduleItemResult {
+interface AcademicScheduleItemResult {
   content: string;
   startDate: Date;
   endDate: Date;

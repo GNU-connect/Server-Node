@@ -1,17 +1,17 @@
 export type ShuttleTimetableSectionsResult = Record<string, string[]>;
 
-export interface ShuttleTimeEntryViewResult {
+interface ShuttleTimeEntryViewResult {
   time: string;
   memo: string | null;
   status: 'past' | 'next' | 'future';
 }
 
-export interface ShuttleTimetableSectionViewResult {
+interface ShuttleTimetableSectionViewResult {
   label: string;
   times: ShuttleTimeEntryViewResult[];
 }
 
-export interface ShuttleNextBusResult {
+interface ShuttleNextBusResult {
   time: string;
   minutesUntil: number;
 }
