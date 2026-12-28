@@ -1,4 +1,4 @@
-interface CollegeItemResult {
+export interface CollegeItemResult {
   id: number;
   name: string;
   thumbnailUrl: string;
