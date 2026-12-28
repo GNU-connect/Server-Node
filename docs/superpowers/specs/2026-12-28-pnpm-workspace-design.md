@@ -86,7 +86,7 @@ packages:
 
 ### 3.3 루트 스크립트
 
-- `test`: `pnpm -r test`
+- `test`: `pnpm -r --workspace-concurrency=1 test` (병렬이면 admin 테스트가 CPU 경합으로 실패)
 - `test:api`, `test:batch`, `test:admin`: 각각 `pnpm --filter @connectgnu/<앱> test`
 - `db:start`, `db:stop`, `db:pull`, `db:push`, `db:migration`, `db:reset`: api의 `package.json`에서 루트로 이동. `supabase` CLI devDependency도 루트로 이동한다. (DB는 api 전용이 아님)
 - 기존 `test:mobile`은 이미 제거된 상태이므로 유지하지 않는다.

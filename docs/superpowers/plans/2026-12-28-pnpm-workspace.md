@@ -290,7 +290,7 @@ packages:
   "scripts": {
     "prepare": "husky",
     "lint-staged": "lint-staged",
-    "test": "pnpm -r test",
+    "test": "pnpm -r --workspace-concurrency=1 test",
     "test:api": "pnpm --filter @connectgnu/api test",
     "test:batch": "pnpm --filter @connectgnu/batch test",
     "test:admin": "pnpm --filter @connectgnu/admin test",
@@ -520,7 +520,7 @@ WORKDIR /app
 # 락 파일이 모든 workspace를 기록하므로 모든 앱의 package.json이 필요하다.
 # --------------------
 FROM base AS manifests
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY apps/api/package.json apps/api/package.json
 COPY apps/batch/package.json apps/batch/package.json
 COPY apps/admin/package.json apps/admin/package.json
@@ -579,7 +579,7 @@ WORKDIR /app
 # 락 파일이 모든 workspace를 기록하므로 모든 앱의 package.json이 필요하다.
 # --------------------
 FROM base AS manifests
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY apps/api/package.json apps/api/package.json
 COPY apps/batch/package.json apps/batch/package.json
 COPY apps/admin/package.json apps/admin/package.json

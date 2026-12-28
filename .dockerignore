@@ -1,0 +1,11 @@
+.git
+**/node_modules
+**/dist
+**/coverage
+**/.env*
+**/*.log
+docs
+supabase
+infra
+apps/admin/*
+!apps/admin/package.json
