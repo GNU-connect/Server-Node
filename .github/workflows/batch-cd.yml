@@ -5,14 +5,17 @@ on:
     branches:
       - main
     paths:
-      - 'services/api/batch/src/**'
-      - 'services/api/batch/package.json'
-      - 'services/api/batch/pnpm-lock.yaml'
-      - 'services/api/batch/Dockerfile'
-      - 'services/api/batch/.dockerignore'
-      - 'services/api/batch/tsconfig*.json'
-      - 'services/api/batch/nest-cli.json'
-      - 'services/api/docker-compose.yml'
+      - 'apps/batch/src/**'
+      - 'apps/batch/package.json'
+      - 'apps/batch/Dockerfile'
+      - 'apps/batch/tsconfig*.json'
+      - 'apps/batch/nest-cli.json'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.npmrc'
+      - '.dockerignore'
+      - 'infra/docker-compose.yml'
       - '.github/workflows/batch-cd.yml'
 
   workflow_dispatch:
@@ -57,7 +60,8 @@ jobs:
       - name: Build and Push Docker Image
         uses: docker/build-push-action@v7
         with:
-          context: services/api/batch
+          context: .
+          file: apps/batch/Dockerfile
           target: prod
           platforms: linux/arm64
           push: true
@@ -90,9 +94,9 @@ jobs:
           host: ${{ secrets.API_SSH_HOST }}
           username: ${{ secrets.API_SSH_USERNAME }}
           key: ${{ secrets.API_SSH_PRIVATE_KEY }}
-          source: services/api/docker-compose.yml
+          source: infra/docker-compose.yml
           target: ${{ env.DEPLOY_DIR }}
-          strip_components: 2
+          strip_components: 1
 
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1.2.5
