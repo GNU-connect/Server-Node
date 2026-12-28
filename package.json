@@ -5,7 +5,7 @@
   "scripts": {
     "prepare": "husky",
     "lint-staged": "lint-staged",
-    "test": "pnpm -r test",
+    "test": "pnpm -r --workspace-concurrency=1 test",
     "test:api": "pnpm --filter @connectgnu/api test",
     "test:batch": "pnpm --filter @connectgnu/batch test",
     "test:admin": "pnpm --filter @connectgnu/admin test",
