@@ -1,5 +1,0 @@
-.dockerignore
-.gitignore
-.env*
-*.log
-node_modules

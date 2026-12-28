@@ -5,12 +5,20 @@
   "scripts": {
     "prepare": "husky",
     "lint-staged": "lint-staged",
-    "test": "pnpm run test:api && pnpm run test:admin",
-    "test:api": "pnpm --dir services/api/app exec jest --runInBand",
-    "test:admin": "pnpm --dir admin test"
+    "test": "pnpm -r --workspace-concurrency=1 test",
+    "test:api": "pnpm --filter @connectgnu/api test",
+    "test:batch": "pnpm --filter @connectgnu/batch test",
+    "test:admin": "pnpm --filter @connectgnu/admin test",
+    "db:start": "pnpm supabase start",
+    "db:stop": "pnpm supabase stop",
+    "db:pull": "pnpm supabase db pull",
+    "db:push": "pnpm supabase db push",
+    "db:migration": "pnpm supabase migration up",
+    "db:reset": "pnpm supabase db reset"
   },
   "devDependencies": {
     "husky": "^9.1.7",
-    "lint-staged": "^16.4.0"
+    "lint-staged": "^16.4.0",
+    "supabase": "^2.78.1"
   }
 }

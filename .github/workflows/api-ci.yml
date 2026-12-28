@@ -6,7 +6,12 @@ on:
       - main
       - dev
     paths:
-      - 'services/api/app/**'
+      - 'apps/api/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.npmrc'
+      - '.dockerignore'
       - '.github/workflows/api-ci.yml'
 
   workflow_call:
@@ -24,9 +29,6 @@ jobs:
   verify:
     name: Lint, Test and Build
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: services/api/app
 
     steps:
       - name: Checkout Repository
@@ -35,26 +37,49 @@ jobs:
       - name: Set up pnpm
         uses: pnpm/action-setup@v6
         with:
-          package_json_file: services/api/app/package.json
+          package_json_file: package.json
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
-          cache-dependency-path: services/api/app/pnpm-lock.yaml
+          cache-dependency-path: pnpm-lock.yaml
 
       - name: Install Dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --filter @connectgnu/api...
 
       - name: Run Lint
-        run: pnpm lint:check
+        run: pnpm --filter @connectgnu/api lint:check
 
       - name: Run Knip
-        run: pnpm knip
+        run: pnpm --filter @connectgnu/api knip
 
       - name: Run Tests
-        run: pnpm test
+        run: pnpm --filter @connectgnu/api test
 
       - name: Build
-        run: pnpm build
+        run: pnpm --filter @connectgnu/api build
+
+  # CD가 이 workflow를 재사용할 때는 github.event_name이 push이므로 건너뛴다.
+  docker-build:
+    name: Docker Build Check
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build Image (no push)
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          target: prod
+          push: false
+          cache-from: type=gha,scope=api-check
+          cache-to: type=gha,mode=max,scope=api-check
