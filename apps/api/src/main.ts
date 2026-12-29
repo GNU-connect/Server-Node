@@ -1,4 +1,5 @@
 import { ValidationPipe } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { HttpAdapterHost, NestFactory } from '@nestjs/core';
 import * as cookieParser from 'cookie-parser';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -6,6 +7,7 @@ import { WINSTON_MODULE_NEST_PROVIDER } from 'nest-winston';
 import { HttpExceptionFilter } from './api/common/filters/http-exception.filter';
 import { SentryInterceptor } from './api/common/interceptors/sentry.interceptor';
 import { AppModule } from './app.module';
+import { Env } from './config/env';
 import './instrument';
 import { SentryFilter } from './api/common/filters/sentry.filter';
 
@@ -61,8 +63,8 @@ async function bootstrap() {
     },
   });
 
-  const port = Number(process.env.PORT) || 3000;
-  await app.listen(port);
+  const configService = app.get<ConfigService<Env, true>>(ConfigService);
+  await app.listen(configService.get('PORT', { infer: true }));
 }
 
 bootstrap();
