@@ -9,7 +9,7 @@ export interface HttpRequestOptions extends RequestInit {
   retry?: RetryOptions;
 }
 
-export interface HttpClient {
-  request(url: string, options?: HttpRequestOptions): Promise<Response>;
-  getText(url: string, options?: HttpRequestOptions): Promise<string>;
+export abstract class IHttpClient {
+  abstract request(url: string, options?: HttpRequestOptions): Promise<Response>;
+  abstract getText(url: string, options?: HttpRequestOptions): Promise<string>;
 }

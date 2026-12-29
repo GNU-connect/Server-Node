@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { Cron, Interval } from '@nestjs/schedule';
 import { BATCH_JOBS, BatchJob } from './jobs/batch-job.interface';
-import { ScrapeRunRepository } from './scrape-run/scrape-run.repository';
+import { IScrapeRunRepository } from './scrape-run/scrape-run.repository.interface';
 
 const MANUAL_RUN_POLL_INTERVAL_MS = 10_000;
 
@@ -15,7 +15,7 @@ export class BatchService implements OnApplicationBootstrap {
   constructor(
     @Inject(BATCH_JOBS)
     private readonly jobs: BatchJob[],
-    private readonly scrapeRunRepository: ScrapeRunRepository,
+    private readonly scrapeRunRepository: IScrapeRunRepository,
   ) {
     this.jobsByName = new Map(jobs.map(job => [job.name, job]));
   }

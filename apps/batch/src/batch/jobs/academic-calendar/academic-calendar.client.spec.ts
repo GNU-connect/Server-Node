@@ -1,4 +1,4 @@
-import { FetchHttpClient } from '../../http/fetch-http.client';
+import { IHttpClient } from '../../http/http-client.interface';
 import { AcademicCalendarClient } from './academic-calendar.client';
 
 describe('AcademicCalendarClient', () => {
@@ -18,7 +18,7 @@ describe('AcademicCalendarClient', () => {
       .mockResolvedValue('"<div></div>"');
     const client = new AcademicCalendarClient({
       getText,
-    } as unknown as FetchHttpClient);
+    } as unknown as IHttpClient);
 
     await expect(client.fetchYear(2027)).resolves.toBe('"<div></div>"');
 

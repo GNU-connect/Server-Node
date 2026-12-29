@@ -4,9 +4,10 @@ import { DataSource, Repository } from 'typeorm';
 import { NoticeCategory } from './notice-category.entity';
 import { Notice } from './notice.entity';
 import type { ParsedNotice } from './parsed-notice';
+import { INoticeRepository } from './notice.repository.interface';
 
 @Injectable()
-export class NoticeRepository {
+export class NoticeRepository implements INoticeRepository {
   constructor(
     @InjectRepository(NoticeCategory)
     private readonly categoryRepository: Repository<NoticeCategory>,

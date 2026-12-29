@@ -4,11 +4,12 @@ import { Between, DataSource, Repository } from 'typeorm';
 import { Cafeteria } from './cafeteria.entity';
 import { CafeteriaDiet } from './cafeteria-diet.entity';
 import type { ParsedCafeteriaDish } from './parsed-cafeteria-menu';
+import { ICafeteriaRepository } from './cafeteria.repository.interface';
 
 const INSERT_CHUNK_SIZE = 500;
 
 @Injectable()
-export class CafeteriaRepository {
+export class CafeteriaRepository implements ICafeteriaRepository {
   constructor(
     @InjectRepository(Cafeteria)
     private readonly repository: Repository<Cafeteria>,

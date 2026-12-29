@@ -2,17 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { QueryFailedError, Repository } from 'typeorm';
 import { ScrapeRun, ScrapeRunTrigger } from './scrape-run.entity';
+import { ClaimedScrapeRun, IScrapeRunRepository } from './scrape-run.repository.interface';
 
 const UNIQUE_VIOLATION = '23505';
 
-export interface ClaimedScrapeRun {
-  id: number;
-  type: string;
-  target: string | null;
-}
-
 @Injectable()
-export class ScrapeRunRepository {
+export class ScrapeRunRepository implements IScrapeRunRepository {
   constructor(
     @InjectRepository(ScrapeRun)
     private readonly repository: Repository<ScrapeRun>,
