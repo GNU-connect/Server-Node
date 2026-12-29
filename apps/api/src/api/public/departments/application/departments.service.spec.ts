@@ -9,7 +9,7 @@ const makeDepartment = (overrides: Partial<Department> = {}): Department =>
     id: 1,
     name: '컴퓨터공학부',
     ...overrides,
-  } as Department);
+  }) as Department;
 
 describe('DepartmentsService', () => {
   let service: DepartmentsService;

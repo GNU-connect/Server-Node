@@ -9,7 +9,7 @@ const makeUser = (overrides: Partial<User> = {}): User =>
     campusId: 1,
     departmentId: 10,
     ...overrides,
-  } as User);
+  }) as User;
 
 const campus = { id: 1, name: '가좌캠퍼스', thumbnailUrl: 'https://example.com/campus.jpg' };
 const department = {

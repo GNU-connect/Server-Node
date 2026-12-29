@@ -10,7 +10,7 @@ const makeCollege = (overrides: Partial<College> = {}): College =>
     name: '공과대학',
     thumbnailUrl: 'https://example.com/college.jpg',
     ...overrides,
-  } as College);
+  }) as College;
 
 describe('CollegesService', () => {
   let service: CollegesService;

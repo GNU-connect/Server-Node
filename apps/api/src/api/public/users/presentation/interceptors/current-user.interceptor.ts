@@ -5,7 +5,10 @@ import { UsersService } from 'src/api/public/users/application/users.service';
 
 @Injectable()
 export class CurrentUserInterceptor implements NestInterceptor {
-  constructor(private usersService: UsersService, private reflector: Reflector) {}
+  constructor(
+    private usersService: UsersService,
+    private reflector: Reflector,
+  ) {}
 
   async intercept(context: ExecutionContext, next: CallHandler) {
     const shouldFetch = this.reflector.getAllAndOverride<boolean>(FETCH_CURRENT_USER_KEY, [
