@@ -38,10 +38,10 @@
     "class-validator": "^0.14.1",
     "cookie-parser": "^1.4.7",
     "nest-winston": "catalog:",
-    "pg": "^8.12.0",
+    "pg": "catalog:",
     "reflect-metadata": "catalog:",
     "rxjs": "catalog:",
-    "typeorm": "^0.3.20",
+    "typeorm": "catalog:",
     "winston": "catalog:"
   },
   "devDependencies": {
@@ -64,7 +64,7 @@
     "prettier": "^2.3.2",
     "supertest": "^6.1.3",
     "ts-jest": "catalog:",
-    "ts-node": "^10.0.0",
+    "ts-node": "catalog:",
     "tsconfig-paths": "4.2.0",
     "typescript": "catalog:"
   },
