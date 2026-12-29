@@ -5,8 +5,20 @@
   "description": "앱 공통 tsconfig, prettier, eslint 설정",
   "license": "UNLICENSED",
   "exports": {
+    "./eslint": "./eslint.mjs",
     "./tsconfig.base.json": "./tsconfig.base.json",
     "./prettier": "./prettier.json",
     "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@eslint/js": "catalog:",
+    "eslint-config-prettier": "catalog:",
+    "eslint-plugin-prettier": "catalog:",
+    "globals": "catalog:",
+    "typescript-eslint": "catalog:"
+  },
+  "devDependencies": {
+    "eslint": "catalog:",
+    "prettier": "catalog:"
   }
 }
