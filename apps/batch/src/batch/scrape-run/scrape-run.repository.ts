@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { QueryFailedError, Repository } from 'typeorm';
-import { ScrapeRun, ScrapeRunTrigger } from './domain/scrape-run.entity';
+import { ScrapeRun, ScrapeRunTrigger } from './scrape-run.entity';
 
 const UNIQUE_VIOLATION = '23505';
 

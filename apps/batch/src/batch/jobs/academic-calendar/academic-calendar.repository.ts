@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { AcademicCalendar } from './domain/academic-calendar.entity';
-import type { ParsedAcademicSchedule } from './type/parsed-academic-schedule';
+import { AcademicCalendar } from './academic-calendar.entity';
+import type { ParsedAcademicSchedule } from './parsed-academic-schedule';
 
 @Injectable()
 export class AcademicCalendarRepository {

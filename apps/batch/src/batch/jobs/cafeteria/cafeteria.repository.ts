@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Between, DataSource, Repository } from 'typeorm';
-import { Cafeteria } from './domain/cafeteria.entity';
-import { CafeteriaDiet } from './domain/cafeteria-diet.entity';
-import type { ParsedCafeteriaDish } from './type/parsed-cafeteria-menu';
+import { Cafeteria } from './cafeteria.entity';
+import { CafeteriaDiet } from './cafeteria-diet.entity';
+import type { ParsedCafeteriaDish } from './parsed-cafeteria-menu';
 
 const INSERT_CHUNK_SIZE = 500;
 

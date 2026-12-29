@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import * as cheerio from 'cheerio';
 import type { AnyNode } from 'domhandler';
-import type { ParsedCafeteriaDish, ParsedCafeteriaMenu } from './type/parsed-cafeteria-menu';
+import type { ParsedCafeteriaDish, ParsedCafeteriaMenu } from './parsed-cafeteria-menu';
 
 const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
 const MEAL_TIMES = ['아침', '점심', '저녁'];

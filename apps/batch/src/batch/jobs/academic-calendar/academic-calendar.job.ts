@@ -4,7 +4,7 @@ import { BatchJob } from '../batch-job.interface';
 import { AcademicCalendarClient } from './academic-calendar.client';
 import { AcademicCalendarParser } from './academic-calendar.parser';
 import { AcademicCalendarRepository } from './academic-calendar.repository';
-import type { ParsedAcademicSchedule } from './type/parsed-academic-schedule';
+import type { ParsedAcademicSchedule } from './parsed-academic-schedule';
 
 @Injectable()
 export class AcademicCalendarJob implements BatchJob {

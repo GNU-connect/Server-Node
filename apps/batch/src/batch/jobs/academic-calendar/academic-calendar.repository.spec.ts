@@ -1,6 +1,6 @@
 import { DataSource } from 'typeorm';
 import { AcademicCalendarRepository } from './academic-calendar.repository';
-import { AcademicCalendar } from './domain/academic-calendar.entity';
+import { AcademicCalendar } from './academic-calendar.entity';
 
 describe('AcademicCalendarRepository', () => {
   it('한 트랜잭션에서 전체 삭제 후 삽입한다', async () => {

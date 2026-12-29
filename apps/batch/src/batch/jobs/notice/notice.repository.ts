@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
-import { NoticeCategory } from './domain/notice-category.entity';
-import { Notice } from './domain/notice.entity';
-import type { ParsedNotice } from './type/parsed-notice';
+import { NoticeCategory } from './notice-category.entity';
+import { Notice } from './notice.entity';
+import type { ParsedNotice } from './parsed-notice';
 
 @Injectable()
 export class NoticeRepository {

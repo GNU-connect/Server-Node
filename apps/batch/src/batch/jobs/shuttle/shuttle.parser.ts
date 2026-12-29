@@ -3,7 +3,7 @@ import {
   ParsedShuttleTimetable,
   ParsedShuttleTimetablePage,
   ShuttleTimetableMap,
-} from './type/parsed-shuttle-timetable';
+} from './parsed-shuttle-timetable';
 
 @Injectable()
 export class ShuttleParser {

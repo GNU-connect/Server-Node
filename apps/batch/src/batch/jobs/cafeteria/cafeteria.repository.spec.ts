@@ -1,7 +1,7 @@
 import { DataSource, Repository } from 'typeorm';
 import { CafeteriaRepository } from './cafeteria.repository';
-import { Cafeteria } from './domain/cafeteria.entity';
-import { CafeteriaDiet } from './domain/cafeteria-diet.entity';
+import { Cafeteria } from './cafeteria.entity';
+import { CafeteriaDiet } from './cafeteria-diet.entity';
 
 const dish = (date: string, dishName: string) => ({
   date,

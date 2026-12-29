@@ -2,7 +2,7 @@ import { NoticeClient } from './notice.client';
 import { NoticeParser } from './notice.parser';
 import { NoticeRepository } from './notice.repository';
 import { UniversityNoticeJob } from './university-notice.job';
-import type { NoticeCategory } from './domain/notice-category.entity';
+import type { NoticeCategory } from './notice-category.entity';
 
 const html = (...items: Array<[id: number, date: string]>) => `
   <table>

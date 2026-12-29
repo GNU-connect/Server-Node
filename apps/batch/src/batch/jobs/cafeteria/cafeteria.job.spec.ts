@@ -2,7 +2,7 @@ import { CafeteriaClient } from './cafeteria.client';
 import { CafeteriaJob } from './cafeteria.job';
 import { CafeteriaParser } from './cafeteria.parser';
 import { CafeteriaRepository } from './cafeteria.repository';
-import type { Cafeteria } from './domain/cafeteria.entity';
+import type { Cafeteria } from './cafeteria.entity';
 
 const html = (menu: string) => `
   <table>

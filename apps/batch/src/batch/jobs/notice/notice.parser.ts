@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import * as cheerio from 'cheerio';
 import type { AnyNode } from 'domhandler';
-import type { ParsedNotice } from './type/parsed-notice';
+import type { ParsedNotice } from './parsed-notice';
 
 const TEXT_NODE = 3;
 const DATE_HEADER = '등록일';
