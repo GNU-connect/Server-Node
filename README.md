@@ -129,7 +129,11 @@ pnpm install                      # 루트에서 한 번만 (모든 앱 의존�
 
 pnpm db:start                     # 로컬 Supabase(PostgreSQL) 실행
 
-# API 서버: 환경 변수는 apps/api/.env 에 둔다 (실행 위치 기준으로 읽는다)
+# 환경 변수는 앱 폴더의 .env 에 둔다 (실행 위치 기준으로 읽는다). 키 목록은 각 앱의 .env.example,
+# 검증 규칙은 env.ts. 필수 값이 빠지면 앱이 시작하지 않는다.
+cp apps/api/.env.example apps/api/.env
+cp apps/batch/.env.example apps/batch/.env   # 배치를 직접 실행할 때
+
 cd apps/api
 pnpm start:dev
 

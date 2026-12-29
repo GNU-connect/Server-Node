@@ -31,10 +31,11 @@ import { ShuttleParser } from './jobs/shuttle/shuttle.parser';
 import { ShuttleRepository } from './jobs/shuttle/shuttle.repository';
 import { ScrapeRun } from './scrape-run/scrape-run.entity';
 import { ScrapeRunRepository } from './scrape-run/scrape-run.repository';
+import { validate } from './config/env';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
+    ConfigModule.forRoot({ isGlobal: true, validate }),
     LoggerModule.forRoot({ appName: 'connect-gnu-batch' }),
     ScheduleModule.forRoot(),
     DatabaseModule,

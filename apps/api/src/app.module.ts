@@ -16,6 +16,7 @@ import { ShuttlesModule } from './api/public/shuttles/shuttles.module';
 import { HealthModule } from './api/internal/health/health.module';
 import { AdminAuthModule } from './api/admin/auth/admin-auth.module';
 import { ScrapeRunsModule } from './api/admin/scrape-runs/scrape-runs.module';
+import { validate } from './config/env';
 
 @Module({
   imports: [
@@ -24,9 +25,7 @@ import { ScrapeRunsModule } from './api/admin/scrape-runs/scrape-runs.module';
     CacheModule.register({ isGlobal: true, ttl: 60 * 60 * 1000 }),
     DatabaseModule,
     UsersModule,
-    ConfigModule.forRoot({
-      isGlobal: true,
-    }),
+    ConfigModule.forRoot({ isGlobal: true, validate }),
     CampusesModule,
     CollegesModule,
     DepartmentsModule,
