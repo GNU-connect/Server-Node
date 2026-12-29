@@ -1,9 +1,9 @@
-import { FetchHttpClient } from '../../http/fetch-http.client';
+import { IHttpClient } from '../../http/http-client.interface';
 import { CafeteriaClient } from './cafeteria.client';
 
 describe('CafeteriaClient', () => {
   const getText = jest.fn().mockResolvedValue('<html></html>');
-  const client = new CafeteriaClient({ getText } as unknown as FetchHttpClient);
+  const client = new CafeteriaClient({ getText } as unknown as IHttpClient);
 
   beforeEach(() => getText.mockClear());
 

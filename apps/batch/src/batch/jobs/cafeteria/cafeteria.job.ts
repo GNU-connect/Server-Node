@@ -1,17 +1,17 @@
 import { Injectable } from '@nestjs/common';
 import { BatchJob } from '../batch-job.interface';
-import { CafeteriaClient } from './cafeteria.client';
+import { ICafeteriaClient } from './cafeteria.client.interface';
 import { CafeteriaParser } from './cafeteria.parser';
-import { CafeteriaRepository } from './cafeteria.repository';
+import { ICafeteriaRepository } from './cafeteria.repository.interface';
 
 @Injectable()
 export class CafeteriaJob implements BatchJob {
   readonly name = 'cafeteria';
 
   constructor(
-    private readonly client: CafeteriaClient,
+    private readonly client: ICafeteriaClient,
     private readonly parser: CafeteriaParser,
-    private readonly repository: CafeteriaRepository,
+    private readonly repository: ICafeteriaRepository,
   ) {}
 
   /** 식당마다 scrape_run을 남기기 위해 식당 id를 대상으로 돌려준다. */

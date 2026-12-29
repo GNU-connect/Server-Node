@@ -1,6 +1,4 @@
-import { NoticeClient } from './notice.client';
 import { NoticeParser } from './notice.parser';
-import { NoticeRepository } from './notice.repository';
 import { UniversityNoticeJob } from './university-notice.job';
 import type { NoticeCategory } from './notice-category.entity';
 
@@ -42,11 +40,7 @@ describe('UniversityNoticeJob', () => {
       findCategoryById: jest.fn().mockResolvedValue(category()),
       saveNew: jest.fn().mockResolvedValue(undefined),
     };
-    job = new UniversityNoticeJob(
-      client as unknown as NoticeClient,
-      new NoticeParser(),
-      repository as unknown as NoticeRepository,
-    );
+    job = new UniversityNoticeJob(client, new NoticeParser(), repository);
   });
 
   it('학교 공지(학과 117)의 카테고리 id를 대상으로 돌려준다', async () => {

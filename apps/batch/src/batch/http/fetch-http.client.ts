@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { HttpClient, HttpRequestOptions, RetryOptions } from './http-client.interface';
+import { IHttpClient, HttpRequestOptions, RetryOptions } from './http-client.interface';
 import { delay } from '../utils/delay';
 import { HttpRequestError } from './error/http-request.error';
 
@@ -9,7 +9,7 @@ const DEFAULT_TIMEOUT_MS = 10000;
 const DEFAULT_RETRY_ON_STATUSES = [429, 500, 502, 503, 504];
 
 @Injectable()
-export class FetchHttpClient implements HttpClient {
+export class FetchHttpClient implements IHttpClient {
   private readonly logger = new Logger(FetchHttpClient.name);
 
   /** 응답 헤더까지만 재시도한다. 본문은 호출한 쪽에서 읽으므로 본문 읽기 실패는 재시도하지 않는다. */

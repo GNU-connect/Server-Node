@@ -1,8 +1,6 @@
 import { scheduleResponse } from './__fixtures__/schedule-response';
-import { AcademicCalendarClient } from './academic-calendar.client';
 import { AcademicCalendarJob } from './academic-calendar.job';
 import { AcademicCalendarParser } from './academic-calendar.parser';
-import { AcademicCalendarRepository } from './academic-calendar.repository';
 
 describe('AcademicCalendarJob', () => {
   let fetchYear: jest.Mock;
@@ -14,11 +12,7 @@ describe('AcademicCalendarJob', () => {
     jest.useFakeTimers().setSystemTime(new Date('2026-09-26T03:00:00Z'));
     fetchYear = jest.fn();
     replaceAll = jest.fn().mockResolvedValue(undefined);
-    job = new AcademicCalendarJob(
-      { fetchYear } as unknown as AcademicCalendarClient,
-      new AcademicCalendarParser(),
-      { replaceAll } as unknown as AcademicCalendarRepository,
-    );
+    job = new AcademicCalendarJob({ fetchYear }, new AcademicCalendarParser(), { replaceAll });
   });
 
   afterEach(() => {

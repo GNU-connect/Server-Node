@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { toKstDateString, toKstYear } from '../../utils/date';
 import { BatchJob } from '../batch-job.interface';
-import { AcademicCalendarClient } from './academic-calendar.client';
+import { IAcademicCalendarClient } from './academic-calendar.client.interface';
 import { AcademicCalendarParser } from './academic-calendar.parser';
-import { AcademicCalendarRepository } from './academic-calendar.repository';
+import { IAcademicCalendarRepository } from './academic-calendar.repository.interface';
 import type { ParsedAcademicSchedule } from './parsed-academic-schedule';
 
 @Injectable()
@@ -11,9 +11,9 @@ export class AcademicCalendarJob implements BatchJob {
   readonly name = 'academic-calendar';
 
   constructor(
-    private readonly client: AcademicCalendarClient,
+    private readonly client: IAcademicCalendarClient,
     private readonly parser: AcademicCalendarParser,
-    private readonly repository: AcademicCalendarRepository,
+    private readonly repository: IAcademicCalendarRepository,
   ) {}
 
   async run(): Promise<void> {

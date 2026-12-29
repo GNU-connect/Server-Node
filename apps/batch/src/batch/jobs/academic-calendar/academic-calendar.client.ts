@@ -1,12 +1,13 @@
 import { Injectable } from '@nestjs/common';
-import { FetchHttpClient } from '../../http/fetch-http.client';
+import { IHttpClient } from '../../http/http-client.interface';
+import { IAcademicCalendarClient } from './academic-calendar.client.interface';
 
 const SCHEDULE_LIST_URL = 'https://www.gnu.ac.kr/main/ps/schdul/selectSchdulList.do?mi=1084';
 const MENU_ID = '1084';
 
 @Injectable()
-export class AcademicCalendarClient {
-  constructor(private readonly httpClient: FetchHttpClient) {}
+export class AcademicCalendarClient implements IAcademicCalendarClient {
+  constructor(private readonly httpClient: IHttpClient) {}
 
   /**
    * 학사일정 페이지가 표를 채울 때 부르는 AJAX 엔드포인트를 직접 호출한다.

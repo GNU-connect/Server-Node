@@ -2,11 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ShuttleTimetable } from './shuttle-timetable.entity';
-
-export type ShuttleTimetableUpsert = Omit<ShuttleTimetable, 'id'>;
+import { IShuttleRepository, ShuttleTimetableUpsert } from './shuttle.repository.interface';
 
 @Injectable()
-export class ShuttleRepository {
+export class ShuttleRepository implements IShuttleRepository {
   constructor(
     @InjectRepository(ShuttleTimetable)
     private readonly repository: Repository<ShuttleTimetable>,

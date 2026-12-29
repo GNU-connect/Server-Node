@@ -1,7 +1,6 @@
-import { ShuttleClient } from './shuttle.client';
+import { IShuttleClient } from './shuttle.client.interface';
 import { ShuttleJob } from './shuttle.job';
 import { ShuttleParser } from './shuttle.parser';
-import { ShuttleRepository } from './shuttle.repository';
 
 describe('ShuttleJob', () => {
   const html = `
@@ -19,17 +18,17 @@ describe('ShuttleJob', () => {
   `;
   const collectedAt = new Date(2026, 2, 13, 10, 0, 0);
 
-  let client: ShuttleClient;
+  let client: IShuttleClient;
   let save: jest.Mock;
   let job: ShuttleJob;
 
   beforeEach(() => {
     jest.useFakeTimers().setSystemTime(collectedAt);
-    client = { fetch: jest.fn().mockResolvedValue(html) } as never;
+    client = { fetch: jest.fn().mockResolvedValue(html) };
     save = jest.fn().mockResolvedValue(undefined);
     job = new ShuttleJob(client, new ShuttleParser(), {
       save,
-    } as unknown as ShuttleRepository);
+    });
   });
 
   afterEach(() => {

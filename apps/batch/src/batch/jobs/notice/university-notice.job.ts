@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { BatchJob } from '../batch-job.interface';
-import { NoticeClient } from './notice.client';
+import { INoticeClient } from './notice.client.interface';
 import { NoticeParser } from './notice.parser';
-import { NoticeRepository } from './notice.repository';
+import { INoticeRepository } from './notice.repository.interface';
 
 /** notice_category.department_id 중 학교 공지(학과 공지가 아닌 것) */
 const UNIVERSITY_DEPARTMENT_ID = 117;
@@ -12,9 +12,9 @@ export class UniversityNoticeJob implements BatchJob {
   readonly name = 'university-notice';
 
   constructor(
-    private readonly client: NoticeClient,
+    private readonly client: INoticeClient,
     private readonly parser: NoticeParser,
-    private readonly repository: NoticeRepository,
+    private readonly repository: INoticeRepository,
   ) {}
 
   /** 게시판(카테고리)마다 scrape_run을 남기기 위해 카테고리 id를 대상으로 돌려준다. */

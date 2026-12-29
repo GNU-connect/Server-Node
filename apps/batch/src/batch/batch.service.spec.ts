@@ -1,6 +1,6 @@
 import { BatchService } from './batch.service';
 import { BatchJob } from './jobs/batch-job.interface';
-import { ClaimedScrapeRun, ScrapeRunRepository } from './scrape-run/scrape-run.repository';
+import { ClaimedScrapeRun } from './scrape-run/scrape-run.repository.interface';
 
 describe('BatchService', () => {
   let nextRunId: number;
@@ -12,8 +12,7 @@ describe('BatchService', () => {
     failInterrupted: jest.Mock;
   };
 
-  const createService = (jobs: BatchJob[]) =>
-    new BatchService(jobs, repository as unknown as ScrapeRunRepository);
+  const createService = (jobs: BatchJob[]) => new BatchService(jobs, repository);
 
   const queuePending = (...runs: ClaimedScrapeRun[]) => {
     runs.forEach(run => repository.claimPending.mockResolvedValueOnce(run));

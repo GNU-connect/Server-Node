@@ -1,4 +1,4 @@
-import { FetchHttpClient } from '../../http/fetch-http.client';
+import { IHttpClient } from '../../http/http-client.interface';
 import { ShuttleClient } from './shuttle.client';
 
 describe('ShuttleClient', () => {
@@ -6,7 +6,7 @@ describe('ShuttleClient', () => {
     const getText = jest.fn().mockResolvedValue('<html></html>');
     const client = new ShuttleClient({
       getText,
-    } as unknown as FetchHttpClient);
+    } as unknown as IHttpClient);
 
     await expect(client.fetch()).resolves.toBe('<html></html>');
     expect(getText).toHaveBeenCalledTimes(1);

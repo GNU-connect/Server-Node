@@ -2,9 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { AcademicCalendar } from './academic-calendar.entity';
 import type { ParsedAcademicSchedule } from './parsed-academic-schedule';
+import { IAcademicCalendarRepository } from './academic-calendar.repository.interface';
 
 @Injectable()
-export class AcademicCalendarRepository {
+export class AcademicCalendarRepository implements IAcademicCalendarRepository {
   constructor(private readonly dataSource: DataSource) {}
 
   /** 학사일정 전체를 교체한다. 삽입이 실패하면 삭제도 롤백된다. */

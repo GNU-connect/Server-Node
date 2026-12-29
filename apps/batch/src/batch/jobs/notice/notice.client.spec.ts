@@ -1,9 +1,9 @@
-import { FetchHttpClient } from '../../http/fetch-http.client';
+import { IHttpClient } from '../../http/http-client.interface';
 import { NoticeClient } from './notice.client';
 
 describe('NoticeClient', () => {
   const getText = jest.fn().mockResolvedValue('<html></html>');
-  const client = new NoticeClient({ getText } as unknown as FetchHttpClient);
+  const client = new NoticeClient({ getText } as unknown as IHttpClient);
 
   beforeEach(() => getText.mockClear());
 

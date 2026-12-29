@@ -1,17 +1,17 @@
 import { Injectable } from '@nestjs/common';
 import { BatchJob } from '../batch-job.interface';
-import { ShuttleClient } from './shuttle.client';
+import { IShuttleClient } from './shuttle.client.interface';
 import { ShuttleParser } from './shuttle.parser';
-import { ShuttleRepository } from './shuttle.repository';
+import { IShuttleRepository } from './shuttle.repository.interface';
 
 @Injectable()
 export class ShuttleJob implements BatchJob {
   readonly name = 'shuttle';
 
   constructor(
-    private readonly client: ShuttleClient,
+    private readonly client: IShuttleClient,
     private readonly parser: ShuttleParser,
-    private readonly repository: ShuttleRepository,
+    private readonly repository: IShuttleRepository,
   ) {}
 
   async run(): Promise<void> {

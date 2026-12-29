@@ -1,7 +1,5 @@
-import { CafeteriaClient } from './cafeteria.client';
 import { CafeteriaJob } from './cafeteria.job';
 import { CafeteriaParser } from './cafeteria.parser';
-import { CafeteriaRepository } from './cafeteria.repository';
 import type { Cafeteria } from './cafeteria.entity';
 
 const html = (menu: string) => `
@@ -36,11 +34,7 @@ describe('CafeteriaJob', () => {
       findById: jest.fn().mockResolvedValue(cafeteria),
       replaceWeek: jest.fn().mockResolvedValue(undefined),
     };
-    job = new CafeteriaJob(
-      client as unknown as CafeteriaClient,
-      new CafeteriaParser(),
-      repository as unknown as CafeteriaRepository,
-    );
+    job = new CafeteriaJob(client, new CafeteriaParser(), repository);
   });
 
   it('식당 id를 문자열 대상 목록으로 돌려준다', async () => {
