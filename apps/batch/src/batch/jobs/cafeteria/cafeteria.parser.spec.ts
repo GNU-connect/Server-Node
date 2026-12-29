@@ -16,7 +16,7 @@ const cell = (...divs: Array<{ category?: string; menu: string }>): string =>
     .join('')}</td>`;
 
 const table = (rows: string[]): string =>
-  `<table>${HEADER}<tbody>${rows.map((row) => `<tr><th scope="row">행</th>${row}</tr>`).join('')}</tbody></table>`;
+  `<table>${HEADER}<tbody>${rows.map(row => `<tr><th scope="row">행</th>${row}</tr>`).join('')}</tbody></table>`;
 
 describe('CafeteriaParser', () => {
   const parser = new CafeteriaParser();
@@ -27,8 +27,7 @@ describe('CafeteriaParser', () => {
         { category: 'A코스/한식', menu: '쌀밥<br/>콩나물국<br/>' },
         { category: 'B코스/베이커리', menu: '식빵' },
       ) + cell({ category: 'A코스/한식', menu: '잡곡밥' }),
-      cell({ category: '한그릇', menu: '카레라이스' }) +
-        cell({ category: '한그릇', menu: '쫄면' }),
+      cell({ category: '한그릇', menu: '카레라이스' }) + cell({ category: '한그릇', menu: '쫄면' }),
     ]);
 
     const menu = parser.parse(raw, { name: '아람관', formType: 1 });
@@ -95,14 +94,7 @@ describe('CafeteriaParser', () => {
 
     const menu = parser.parse(raw, { name: '가좌식당', formType: 2 });
 
-    expect(
-      menu.dishes.map((dish) => [
-        dish.date,
-        dish.time,
-        dish.dishType,
-        dish.dishName,
-      ]),
-    ).toEqual([
+    expect(menu.dishes.map(dish => [dish.date, dish.time, dish.dishType, dish.dishName])).toEqual([
       ['2026-09-21', '점심', '주식', '쌀밥'],
       ['2026-09-22', '점심', '주식', '현미밥'],
       ['2026-09-21', '점심', '국류', '된장국'],

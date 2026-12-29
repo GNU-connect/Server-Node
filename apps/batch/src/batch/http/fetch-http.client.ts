@@ -1,9 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import {
-  HttpClient,
-  HttpRequestOptions,
-  RetryOptions,
-} from './http-client.interface';
+import { HttpClient, HttpRequestOptions, RetryOptions } from './http-client.interface';
 import { delay } from '../utils/delay';
 import { HttpRequestError } from './error/http-request.error';
 
@@ -17,19 +13,13 @@ export class FetchHttpClient implements HttpClient {
   private readonly logger = new Logger(FetchHttpClient.name);
 
   /** 응답 헤더까지만 재시도한다. 본문은 호출한 쪽에서 읽으므로 본문 읽기 실패는 재시도하지 않는다. */
-  async request(
-    url: string,
-    options: HttpRequestOptions = {},
-  ): Promise<Response> {
-    return this.execute(url, options, (response) => Promise.resolve(response));
+  async request(url: string, options: HttpRequestOptions = {}): Promise<Response> {
+    return this.execute(url, options, response => Promise.resolve(response));
   }
 
   /** 본문까지 읽어 반환한다. 본문을 읽다 연결이 끊겨도 재시도하고, 타임아웃도 본문 읽기까지 적용한다. */
-  async getText(
-    url: string,
-    options: HttpRequestOptions = {},
-  ): Promise<string> {
-    return this.execute(url, options, (response) => response.text());
+  async getText(url: string, options: HttpRequestOptions = {}): Promise<string> {
+    return this.execute(url, options, response => response.text());
   }
 
   private async execute<T>(
@@ -124,10 +114,7 @@ export class FetchHttpClient implements HttpClient {
   }
 
   /** 상태 코드 오류는 지정한 상태만, 네트워크 오류와 본문 읽기 실패(terminated 등)는 항상 재시도한다. */
-  private shouldRetry(
-    error: unknown,
-    retryOptions: Required<RetryOptions>,
-  ): boolean {
+  private shouldRetry(error: unknown, retryOptions: Required<RetryOptions>): boolean {
     if (error instanceof HttpRequestError && error.status !== undefined) {
       return retryOptions.retryOnStatuses.includes(error.status);
     }
@@ -148,8 +135,6 @@ export class FetchHttpClient implements HttpClient {
   }
 
   private toLogString(error: unknown): string {
-    return error instanceof Error
-      ? (error.stack ?? error.message)
-      : String(error);
+    return error instanceof Error ? (error.stack ?? error.message) : String(error);
   }
 }

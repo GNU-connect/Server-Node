@@ -1,25 +1,25 @@
 import { Module } from '@nestjs/common';
 import { BatchService } from './batch.service';
 import { ConfigModule } from '@nestjs/config';
-import { LoggerModule } from '../infrastructure/logger/logger.module';
+import { LoggerModule } from '@connectgnu/logger';
 import { ScheduleModule } from '@nestjs/schedule';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { DatabaseModule } from './database/database.module';
-import { ShuttleTimetable } from './jobs/shuttle/domain/shuttle-timetable.entity';
+import { ShuttleTimetable } from './jobs/shuttle/shuttle-timetable.entity';
 import { BATCH_JOBS, BatchJob } from './jobs/batch-job.interface';
-import { AcademicCalendar } from './jobs/academic-calendar/domain/academic-calendar.entity';
+import { AcademicCalendar } from './jobs/academic-calendar/academic-calendar.entity';
 import { AcademicCalendarClient } from './jobs/academic-calendar/academic-calendar.client';
 import { AcademicCalendarJob } from './jobs/academic-calendar/academic-calendar.job';
 import { AcademicCalendarParser } from './jobs/academic-calendar/academic-calendar.parser';
 import { AcademicCalendarRepository } from './jobs/academic-calendar/academic-calendar.repository';
-import { Cafeteria } from './jobs/cafeteria/domain/cafeteria.entity';
-import { CafeteriaDiet } from './jobs/cafeteria/domain/cafeteria-diet.entity';
+import { Cafeteria } from './jobs/cafeteria/cafeteria.entity';
+import { CafeteriaDiet } from './jobs/cafeteria/cafeteria-diet.entity';
 import { CafeteriaClient } from './jobs/cafeteria/cafeteria.client';
 import { CafeteriaJob } from './jobs/cafeteria/cafeteria.job';
 import { CafeteriaParser } from './jobs/cafeteria/cafeteria.parser';
 import { CafeteriaRepository } from './jobs/cafeteria/cafeteria.repository';
-import { Notice } from './jobs/notice/domain/notice.entity';
-import { NoticeCategory } from './jobs/notice/domain/notice-category.entity';
+import { Notice } from './jobs/notice/notice.entity';
+import { NoticeCategory } from './jobs/notice/notice-category.entity';
 import { NoticeClient } from './jobs/notice/notice.client';
 import { NoticeParser } from './jobs/notice/notice.parser';
 import { NoticeRepository } from './jobs/notice/notice.repository';
@@ -29,13 +29,13 @@ import { ShuttleClient } from './jobs/shuttle/shuttle.client';
 import { ShuttleJob } from './jobs/shuttle/shuttle.job';
 import { ShuttleParser } from './jobs/shuttle/shuttle.parser';
 import { ShuttleRepository } from './jobs/shuttle/shuttle.repository';
-import { ScrapeRun } from './scrape-run/domain/scrape-run.entity';
+import { ScrapeRun } from './scrape-run/scrape-run.entity';
 import { ScrapeRunRepository } from './scrape-run/scrape-run.repository';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-    LoggerModule,
+    LoggerModule.forRoot({ appName: 'connect-gnu-batch' }),
     ScheduleModule.forRoot(),
     DatabaseModule,
     TypeOrmModule.forFeature([
@@ -71,12 +71,7 @@ import { ScrapeRunRepository } from './scrape-run/scrape-run.repository';
     {
       provide: BATCH_JOBS,
       useFactory: (...jobs: BatchJob[]): BatchJob[] => jobs,
-      inject: [
-        ShuttleJob,
-        CafeteriaJob,
-        UniversityNoticeJob,
-        AcademicCalendarJob,
-      ],
+      inject: [ShuttleJob, CafeteriaJob, UniversityNoticeJob, AcademicCalendarJob],
     },
   ],
 })

@@ -23,6 +23,7 @@
     "test:e2e": "jest --config ./test/jest-e2e.json"
   },
   "dependencies": {
+    "@connectgnu/logger": "workspace:*",
     "@nestjs/cache-manager": "^3.0.0",
     "@nestjs/common": "catalog:",
     "@nestjs/config": "catalog:",
@@ -45,6 +46,7 @@
     "winston": "catalog:"
   },
   "devDependencies": {
+    "@connectgnu/config": "workspace:*",
     "@nestjs/cli": "catalog:",
     "@nestjs/schematics": "catalog:",
     "@nestjs/testing": "^11.0.1",
@@ -54,14 +56,10 @@
     "@types/node": "catalog:",
     "@types/pg": "^8.11.10",
     "@types/supertest": "^2.0.11",
-    "@typescript-eslint/eslint-plugin": "^7.18.0",
-    "@typescript-eslint/parser": "^7.18.0",
-    "eslint": "^8.57.0",
-    "eslint-config-prettier": "^8.3.0",
-    "eslint-plugin-prettier": "^4.0.0",
+    "eslint": "catalog:",
     "jest": "catalog:",
     "knip": "^6.59.0",
-    "prettier": "^2.3.2",
+    "prettier": "catalog:",
     "supertest": "^6.1.3",
     "ts-jest": "catalog:",
     "ts-node": "catalog:",

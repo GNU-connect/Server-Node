@@ -13,7 +13,7 @@ async function bootstrap() {
   await app.init();
 }
 
-bootstrap().catch((error) => {
+bootstrap().catch(error => {
   new Logger('Bootstrap').error(
     '배치 애플리케이션 실행 중 에러 발생',
     error instanceof Error ? (error.stack ?? error.message) : String(error),

@@ -15,7 +15,7 @@ const makeCafeteria = (overrides: Partial<Cafeteria> = {}): Cafeteria =>
     thumbnailUrl: 'https://example.com/thumb.jpg',
     campusId: 1,
     ...overrides,
-  } as Cafeteria);
+  }) as Cafeteria;
 
 const campus = { id: 1, name: '가좌캠퍼스', thumbnailUrl: 'https://example.com/campus.jpg' };
 

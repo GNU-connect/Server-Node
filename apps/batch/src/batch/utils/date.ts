@@ -19,7 +19,5 @@ export function toKstYear(date: Date): number {
 /** YYYY-MM-DD 문자열에 일수를 더한다(음수 가능). */
 export function addDays(dateString: string, days: number): string {
   const [year, month, day] = dateString.split('-').map(Number);
-  return new Date(Date.UTC(year, month - 1, day + days))
-    .toISOString()
-    .slice(0, 10);
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
 }

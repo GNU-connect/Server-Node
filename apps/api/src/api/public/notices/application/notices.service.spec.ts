@@ -17,7 +17,7 @@ const makeCategory = (overrides: Partial<NoticeCategory> = {}): NoticeCategory =
     department: { id: 117, name: '학교', departmentEn: 'main', parentDepartmentId: null },
     notices: [],
     ...overrides,
-  } as NoticeCategory);
+  }) as NoticeCategory;
 
 const makeNotice = (overrides: Partial<Notice> = {}): Notice =>
   ({
@@ -27,7 +27,7 @@ const makeNotice = (overrides: Partial<Notice> = {}): Notice =>
     nttSn: 1000,
     createdAt: new Date('2024-06-01'),
     ...overrides,
-  } as Notice);
+  }) as Notice;
 
 const makeDepartment = (
   overrides: Partial<{ id: number; parentDepartmentId: number | null }> = {},

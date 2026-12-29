@@ -1,5 +1,5 @@
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
-import type { ShuttleTimetableMap } from '../type/parsed-shuttle-timetable';
+import type { ShuttleTimetableMap } from './parsed-shuttle-timetable';
 
 @Entity('shuttle_timetable')
 export class ShuttleTimetable {

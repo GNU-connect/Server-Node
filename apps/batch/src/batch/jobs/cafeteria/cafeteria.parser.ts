@@ -1,10 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import * as cheerio from 'cheerio';
 import type { AnyNode } from 'domhandler';
-import type {
-  ParsedCafeteriaDish,
-  ParsedCafeteriaMenu,
-} from './type/parsed-cafeteria-menu';
+import type { ParsedCafeteriaDish, ParsedCafeteriaMenu } from './parsed-cafeteria-menu';
 
 const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
 const MEAL_TIMES = ['아침', '점심', '저녁'];
@@ -34,11 +31,9 @@ export class CafeteriaParser {
     const dates = $('thead th')
       .toArray()
       .slice(1)
-      .map((th) => DATE_PATTERN.exec($(th).text())?.[0]);
+      .map(th => DATE_PATTERN.exec($(th).text())?.[0]);
     const rows = $('tbody > tr').toArray();
-    const knownDates = dates
-      .filter((date): date is string => date !== undefined)
-      .sort();
+    const knownDates = dates.filter((date): date is string => date !== undefined).sort();
 
     if (knownDates.length === 0 || rows.length === 0) {
       throw new Error('식단 표를 찾을 수 없습니다.');
@@ -46,10 +41,7 @@ export class CafeteriaParser {
 
     const isTyped = layout.formType === TYPED_FORM;
     const isLunchOnly = isTyped || layout.name === LUNCH_ONLY_CAFETERIA;
-    const slotCount = Math.min(
-      rows.length,
-      isTyped ? DISH_TYPES.length : MEAL_TIMES.length,
-    );
+    const slotCount = Math.min(rows.length, isTyped ? DISH_TYPES.length : MEAL_TIMES.length);
     const dishes: ParsedCafeteriaDish[] = [];
 
     for (let index = 0; index < slotCount; index += 1) {
@@ -61,9 +53,7 @@ export class CafeteriaParser {
         const cellNode = cells[dayIndex];
         const date = dates[dayIndex];
         if (!cellNode || !date) return;
-        dishes.push(
-          ...this.parseCell($, cellNode, { date, day, time, dishType }),
-        );
+        dishes.push(...this.parseCell($, cellNode, { date, day, time, dishType }));
       });
     }
 
@@ -74,11 +64,7 @@ export class CafeteriaParser {
     };
   }
 
-  private parseCell(
-    $: cheerio.CheerioAPI,
-    cell: AnyNode,
-    slot: Slot,
-  ): ParsedCafeteriaDish[] {
+  private parseCell($: cheerio.CheerioAPI, cell: AnyNode, slot: Slot): ParsedCafeteriaDish[] {
     const dishes: ParsedCafeteriaDish[] = [];
     // 카테고리 제목이 없는 칸은 앞에서 읽은 카테고리를 이어 쓴다.
     let dishCategory: string | null = null;
@@ -103,10 +89,7 @@ export class CafeteriaParser {
   }
 
   /** <br>을 기준으로 메뉴 이름을 나누고 빈 항목은 버린다. */
-  private splitMenu(
-    $: cheerio.CheerioAPI,
-    menu: cheerio.Cheerio<AnyNode>,
-  ): string[] {
+  private splitMenu($: cheerio.CheerioAPI, menu: cheerio.Cheerio<AnyNode>): string[] {
     const items: string[] = [];
     let buffer = '';
     const flush = () => {

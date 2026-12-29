@@ -3,7 +3,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER } from '@nestjs/core';
 import { SentryGlobalFilter, SentryModule } from '@sentry/nestjs/setup';
-import { LoggerModule } from 'src/infrastructure/logger/logger.module';
+import { LoggerModule } from '@connectgnu/logger';
 import { CafeteriasModule } from 'src/api/public/cafeterias/cafeterias.module';
 import { CampusesModule } from './api/public/campuses/campuses.module';
 import { CollegesModule } from './api/public/colleges/colleges.module';
@@ -20,7 +20,7 @@ import { ScrapeRunsModule } from './api/admin/scrape-runs/scrape-runs.module';
 @Module({
   imports: [
     SentryModule.forRoot(),
-    LoggerModule,
+    LoggerModule.forRoot({ appName: 'connect-gnu' }),
     CacheModule.register({ isGlobal: true, ttl: 60 * 60 * 1000 }),
     DatabaseModule,
     UsersModule,

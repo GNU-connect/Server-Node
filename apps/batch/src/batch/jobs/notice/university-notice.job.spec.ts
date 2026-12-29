@@ -2,7 +2,7 @@ import { NoticeClient } from './notice.client';
 import { NoticeParser } from './notice.parser';
 import { NoticeRepository } from './notice.repository';
 import { UniversityNoticeJob } from './university-notice.job';
-import type { NoticeCategory } from './domain/notice-category.entity';
+import type { NoticeCategory } from './notice-category.entity';
 
 const html = (...items: Array<[id: number, date: string]>) => `
   <table>
@@ -38,9 +38,7 @@ describe('UniversityNoticeJob', () => {
   beforeEach(() => {
     client = { fetch: jest.fn() };
     repository = {
-      findCategoriesByDepartmentId: jest
-        .fn()
-        .mockResolvedValue([category(), category({ id: 4 })]),
+      findCategoriesByDepartmentId: jest.fn().mockResolvedValue([category(), category({ id: 4 })]),
       findCategoryById: jest.fn().mockResolvedValue(category()),
       saveNew: jest.fn().mockResolvedValue(undefined),
     };
@@ -111,9 +109,7 @@ describe('UniversityNoticeJob', () => {
     repository.findCategoryById.mockResolvedValueOnce(null);
     await expect(job.run('99')).rejects.toThrow('99');
 
-    repository.findCategoryById.mockResolvedValueOnce(
-      category({ departmentId: 5 }),
-    );
+    repository.findCategoryById.mockResolvedValueOnce(category({ departmentId: 5 }));
     await expect(job.run('3')).rejects.toThrow('학교 공지');
     expect(client.fetch).not.toHaveBeenCalled();
   });
@@ -121,9 +117,7 @@ describe('UniversityNoticeJob', () => {
   it('게시판 표를 못 읽으면 에러를 던지고 저장하지 않는다', async () => {
     client.fetch.mockResolvedValue('<html></html>');
 
-    await expect(job.run('3')).rejects.toThrow(
-      '공지 목록 표를 찾을 수 없습니다.',
-    );
+    await expect(job.run('3')).rejects.toThrow('공지 목록 표를 찾을 수 없습니다.');
     expect(repository.saveNew).not.toHaveBeenCalled();
   });
 });
