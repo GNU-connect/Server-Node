@@ -1,9 +1,6 @@
 import { BatchService } from './batch.service';
 import { BatchJob } from './jobs/batch-job.interface';
-import {
-  ClaimedScrapeRun,
-  ScrapeRunRepository,
-} from './scrape-run/scrape-run.repository';
+import { ClaimedScrapeRun, ScrapeRunRepository } from './scrape-run/scrape-run.repository';
 
 describe('BatchService', () => {
   let nextRunId: number;
@@ -19,7 +16,7 @@ describe('BatchService', () => {
     new BatchService(jobs, repository as unknown as ScrapeRunRepository);
 
   const queuePending = (...runs: ClaimedScrapeRun[]) => {
-    runs.forEach((run) => repository.claimPending.mockResolvedValueOnce(run));
+    runs.forEach(run => repository.claimPending.mockResolvedValueOnce(run));
   };
 
   beforeEach(() => {
@@ -43,22 +40,20 @@ describe('BatchService', () => {
     it('이전 실행의 잡이 남아 있으면 새 실행을 건너뛴다', async () => {
       const pendingJobs: Array<() => void> = [];
       const firstJobRun = jest.fn().mockResolvedValue(undefined);
-      const secondJobRun = jest.fn(
-        () => new Promise<void>((resolve) => pendingJobs.push(resolve)),
-      );
+      const secondJobRun = jest.fn(() => new Promise<void>(resolve => pendingJobs.push(resolve)));
       const service = createService([
         { name: 'first', run: firstJobRun },
         { name: 'second', run: secondJobRun },
       ]);
 
       const firstRun = service.run();
-      await new Promise((resolve) => setImmediate(resolve));
+      await new Promise(resolve => setImmediate(resolve));
       const secondRun = service.run();
-      await new Promise((resolve) => setImmediate(resolve));
+      await new Promise(resolve => setImmediate(resolve));
 
       expect(firstJobRun).toHaveBeenCalledTimes(1);
 
-      pendingJobs.forEach((resolve) => resolve());
+      pendingJobs.forEach(resolve => resolve());
       await Promise.all([firstRun, secondRun]);
     });
 
@@ -128,18 +123,8 @@ describe('BatchService', () => {
 
       await service.run();
 
-      expect(repository.start).toHaveBeenNthCalledWith(
-        1,
-        'cafeteria',
-        'cron',
-        '1',
-      );
-      expect(repository.start).toHaveBeenNthCalledWith(
-        2,
-        'cafeteria',
-        'cron',
-        '2',
-      );
+      expect(repository.start).toHaveBeenNthCalledWith(1, 'cafeteria', 'cron', '1');
+      expect(repository.start).toHaveBeenNthCalledWith(2, 'cafeteria', 'cron', '2');
       expect(jobRun).toHaveBeenNthCalledWith(1, '1');
       expect(jobRun).toHaveBeenNthCalledWith(2, '2');
       expect(repository.succeed).toHaveBeenCalledTimes(2);
@@ -250,22 +235,17 @@ describe('BatchService', () => {
 
       await service.runPending();
 
-      expect(repository.fail).toHaveBeenCalledWith(
-        10,
-        '알 수 없는 잡 타입: unknown',
-      );
+      expect(repository.fail).toHaveBeenCalledWith(10, '알 수 없는 잡 타입: unknown');
     });
 
     it('이전 폴링이 진행 중이면 새 폴링을 건너뛴다', async () => {
       let release: () => void = () => undefined;
-      const jobRun = jest.fn(
-        () => new Promise<void>((resolve) => (release = resolve)),
-      );
+      const jobRun = jest.fn(() => new Promise<void>(resolve => (release = resolve)));
       const service = createService([{ name: 'shuttle', run: jobRun }]);
       queuePending({ id: 10, type: 'shuttle', target: null });
 
       const firstPoll = service.runPending();
-      await new Promise((resolve) => setImmediate(resolve));
+      await new Promise(resolve => setImmediate(resolve));
       await service.runPending();
 
       expect(repository.claimPending).toHaveBeenCalledTimes(1);
@@ -276,9 +256,7 @@ describe('BatchService', () => {
 
     it('target이 있는 대기 run은 target을 잡에 넘긴다', async () => {
       const jobRun = jest.fn().mockResolvedValue(undefined);
-      const service = createService([
-        { name: 'cafeteria', targets: jest.fn(), run: jobRun },
-      ]);
+      const service = createService([{ name: 'cafeteria', targets: jest.fn(), run: jobRun }]);
       queuePending({ id: 20, type: 'cafeteria', target: '3' });
 
       await service.runPending();
@@ -306,9 +284,9 @@ describe('BatchService', () => {
       await service.onApplicationBootstrap();
 
       expect(repository.failInterrupted).toHaveBeenCalledTimes(1);
-      expect(
-        repository.failInterrupted.mock.invocationCallOrder[0],
-      ).toBeLessThan(repository.start.mock.invocationCallOrder[0]);
+      expect(repository.failInterrupted.mock.invocationCallOrder[0]).toBeLessThan(
+        repository.start.mock.invocationCallOrder[0],
+      );
       expect(jobRun).toHaveBeenCalledTimes(1);
     });
   });

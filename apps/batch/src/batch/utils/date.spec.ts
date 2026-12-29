@@ -2,12 +2,8 @@ import { addDays, toKstDateString, toKstYear } from './date';
 
 describe('date utils', () => {
   it('UTC 시각을 KST 날짜로 바꾼다', () => {
-    expect(toKstDateString(new Date('2026-09-25T15:30:00Z'))).toBe(
-      '2026-09-26',
-    );
-    expect(toKstDateString(new Date('2026-09-25T14:59:59Z'))).toBe(
-      '2026-09-25',
-    );
+    expect(toKstDateString(new Date('2026-09-25T15:30:00Z'))).toBe('2026-09-26');
+    expect(toKstDateString(new Date('2026-09-25T14:59:59Z'))).toBe('2026-09-25');
   });
 
   it('연도 경계에서도 KST 기준 연도를 돌려준다', () => {

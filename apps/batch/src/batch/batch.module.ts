@@ -71,12 +71,7 @@ import { ScrapeRunRepository } from './scrape-run/scrape-run.repository';
     {
       provide: BATCH_JOBS,
       useFactory: (...jobs: BatchJob[]): BatchJob[] => jobs,
-      inject: [
-        ShuttleJob,
-        CafeteriaJob,
-        UniversityNoticeJob,
-        AcademicCalendarJob,
-      ],
+      inject: [ShuttleJob, CafeteriaJob, UniversityNoticeJob, AcademicCalendarJob],
     },
   ],
 })

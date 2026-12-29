@@ -32,7 +32,7 @@ export class CafeteriaRepository {
     range: { startDate: string; endDate: string },
     dishes: ParsedCafeteriaDish[],
   ): Promise<void> {
-    const rows = dishes.map((dish) => ({
+    const rows = dishes.map(dish => ({
       cafeteriaId,
       date: dish.date,
       day: dish.day,
@@ -46,16 +46,13 @@ export class CafeteriaRepository {
       dishes[0].date,
     );
 
-    await this.dataSource.transaction(async (manager) => {
+    await this.dataSource.transaction(async manager => {
       await manager.delete(CafeteriaDiet, {
         cafeteriaId,
         date: Between(range.startDate, range.endDate),
       });
       for (let start = 0; start < rows.length; start += INSERT_CHUNK_SIZE) {
-        await manager.insert(
-          CafeteriaDiet,
-          rows.slice(start, start + INSERT_CHUNK_SIZE),
-        );
+        await manager.insert(CafeteriaDiet, rows.slice(start, start + INSERT_CHUNK_SIZE));
       }
       await manager.update(Cafeteria, { id: cafeteriaId }, { lastDate });
     });

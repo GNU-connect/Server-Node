@@ -9,10 +9,8 @@ import {
 export class ShuttleParser {
   parse(raw: string): ParsedShuttleTimetablePage {
     const timetables = this.extractTables(raw)
-      .map((table) => this.parseTable(table))
-      .filter(
-        (timetable): timetable is ParsedShuttleTimetable => timetable !== null,
-      );
+      .map(table => this.parseTable(table))
+      .filter((timetable): timetable is ParsedShuttleTimetable => timetable !== null);
 
     if (timetables.length !== 2) {
       throw new Error('셔틀 시간표 테이블을 찾을 수 없습니다.');
@@ -26,7 +24,7 @@ export class ShuttleParser {
 
   private parseTable(table: string): ParsedShuttleTimetable | null {
     const rows = this.extractRows(table);
-    const headerIndex = rows.findIndex((row) => {
+    const headerIndex = rows.findIndex(row => {
       const headers = this.extractCells(row, 'th');
 
       return headers.includes('오전') && headers.includes('오후');
@@ -43,23 +41,21 @@ export class ShuttleParser {
     }
 
     const timeGroups = this.extractCells(rows[headerIndex], 'th');
-    const timetable = rows
-      .slice(headerIndex + 1)
-      .reduce<ShuttleTimetableMap>((acc, row) => {
-        const times = this.extractCells(row, 'td', { removeEmpty: false });
+    const timetable = rows.slice(headerIndex + 1).reduce<ShuttleTimetableMap>((acc, row) => {
+      const times = this.extractCells(row, 'td', { removeEmpty: false });
 
-        timeGroups.forEach((timeGroup, index) => {
-          const time = times[index];
+      timeGroups.forEach((timeGroup, index) => {
+        const time = times[index];
 
-          if (!time) {
-            return;
-          }
+        if (!time) {
+          return;
+        }
 
-          acc[timeGroup] = [...(acc[timeGroup] ?? []), time];
-        });
+        acc[timeGroup] = [...(acc[timeGroup] ?? []), time];
+      });
 
-        return acc;
-      }, {});
+      return acc;
+    }, {});
 
     return { routeName, timetable };
   }
@@ -77,18 +73,15 @@ export class ShuttleParser {
     tagName: 'td' | 'th',
     options: { removeEmpty?: boolean } = { removeEmpty: true },
   ): string[] {
-    const cellRegex = new RegExp(
-      `<${tagName}\\b[^>]*>([\\s\\S]*?)<\\/${tagName}>`,
-      'gi',
-    );
+    const cellRegex = new RegExp(`<${tagName}\\b[^>]*>([\\s\\S]*?)<\\/${tagName}>`, 'gi');
     const cells = [...row.matchAll(cellRegex)];
-    const texts = cells.map((cell) => this.normalizeText(cell[1]));
+    const texts = cells.map(cell => this.normalizeText(cell[1]));
 
     if (options.removeEmpty === false) {
       return texts;
     }
 
-    return texts.filter((cell) => cell.length > 0);
+    return texts.filter(cell => cell.length > 0);
   }
 
   private extractRouteName(rows: string[]): string | null {
@@ -115,8 +108,7 @@ export class ShuttleParser {
       throw new Error('셔틀 시간표 최근 업데이트 일시를 찾을 수 없습니다.');
     }
 
-    const [, year, month, day, hour, minute, second] =
-      updatedAtMatch.map(Number);
+    const [, year, month, day, hour, minute, second] = updatedAtMatch.map(Number);
 
     return new Date(year, month - 1, day, hour, minute, second);
   }

@@ -9,7 +9,7 @@ export class AcademicCalendarRepository {
 
   /** 학사일정 전체를 교체한다. 삽입이 실패하면 삭제도 롤백된다. */
   async replaceAll(schedules: ParsedAcademicSchedule[]): Promise<void> {
-    await this.dataSource.transaction(async (manager) => {
+    await this.dataSource.transaction(async manager => {
       await manager.query('DELETE FROM academic_calendar');
       await manager.insert(
         AcademicCalendar,

@@ -13,9 +13,7 @@ export class NoticeRepository {
     private readonly dataSource: DataSource,
   ) {}
 
-  findCategoriesByDepartmentId(
-    departmentId: number,
-  ): Promise<NoticeCategory[]> {
+  findCategoriesByDepartmentId(departmentId: number): Promise<NoticeCategory[]> {
     return this.categoryRepository.find({
       where: { departmentId },
       order: { id: 'ASC' },
@@ -33,9 +31,9 @@ export class NoticeRepository {
   async saveNew(categoryId: number, notices: ParsedNotice[]): Promise<void> {
     if (notices.length === 0) return;
 
-    const lastNttSn = Math.max(...notices.map((notice) => notice.nttSn));
+    const lastNttSn = Math.max(...notices.map(notice => notice.nttSn));
 
-    await this.dataSource.transaction(async (manager) => {
+    await this.dataSource.transaction(async manager => {
       await manager
         .createQueryBuilder()
         .insert()

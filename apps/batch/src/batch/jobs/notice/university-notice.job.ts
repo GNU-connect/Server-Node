@@ -19,17 +19,13 @@ export class UniversityNoticeJob implements BatchJob {
 
   /** 게시판(카테고리)마다 scrape_run을 남기기 위해 카테고리 id를 대상으로 돌려준다. */
   async targets(): Promise<string[]> {
-    const categories = await this.repository.findCategoriesByDepartmentId(
-      UNIVERSITY_DEPARTMENT_ID,
-    );
-    return categories.map((category) => String(category.id));
+    const categories = await this.repository.findCategoriesByDepartmentId(UNIVERSITY_DEPARTMENT_ID);
+    return categories.map(category => String(category.id));
   }
 
   async run(target?: string): Promise<void> {
     if (target === undefined) {
-      throw new Error(
-        'university-notice 수집에는 target(카테고리 id)이 필요합니다.',
-      );
+      throw new Error('university-notice 수집에는 target(카테고리 id)이 필요합니다.');
     }
 
     const categoryId = Number(target);
@@ -48,7 +44,7 @@ export class UniversityNoticeJob implements BatchJob {
     const raw = await this.client.fetch(category);
     const newNotices = this.parser
       .parse(raw)
-      .filter((notice) => notice.nttSn > category.lastNttSn)
+      .filter(notice => notice.nttSn > category.lastNttSn)
       .sort((a, b) => a.nttSn - b.nttSn);
 
     if (newNotices.length === 0) return;

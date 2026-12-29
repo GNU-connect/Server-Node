@@ -16,13 +16,9 @@ describe('AcademicCalendarRepository', () => {
       }),
     };
     const dataSource = {
-      transaction: jest.fn((work: (m: typeof manager) => Promise<void>) =>
-        work(manager),
-      ),
+      transaction: jest.fn((work: (m: typeof manager) => Promise<void>) => work(manager)),
     };
-    const repository = new AcademicCalendarRepository(
-      dataSource as unknown as DataSource,
-    );
+    const repository = new AcademicCalendarRepository(dataSource as unknown as DataSource);
 
     await repository.replaceAll([
       {

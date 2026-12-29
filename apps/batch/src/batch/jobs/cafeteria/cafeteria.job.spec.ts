@@ -32,9 +32,7 @@ describe('CafeteriaJob', () => {
   beforeEach(() => {
     client = { fetch: jest.fn().mockResolvedValue(html('쌀밥<br/>국')) };
     repository = {
-      findAll: jest
-        .fn()
-        .mockResolvedValue([cafeteria, { ...cafeteria, id: 8 }]),
+      findAll: jest.fn().mockResolvedValue([cafeteria, { ...cafeteria, id: 8 }]),
       findById: jest.fn().mockResolvedValue(cafeteria),
       replaceWeek: jest.fn().mockResolvedValue(undefined),
     };

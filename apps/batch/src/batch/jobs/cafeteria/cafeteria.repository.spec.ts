@@ -44,11 +44,10 @@ describe('CafeteriaRepository', () => {
     };
     const { dataSource, repository } = createRepository(manager);
 
-    await repository.replaceWeek(
-      7,
-      { startDate: '2026-09-21', endDate: '2026-09-27' },
-      [dish('2026-09-21', '쌀밥'), dish('2026-09-23', '국')],
-    );
+    await repository.replaceWeek(7, { startDate: '2026-09-21', endDate: '2026-09-27' }, [
+      dish('2026-09-21', '쌀밥'),
+      dish('2026-09-23', '국'),
+    ]);
 
     expect(dataSource.transaction).toHaveBeenCalledTimes(1);
     expect(calls).toEqual(['delete', 'insert', 'update']);
@@ -72,11 +71,7 @@ describe('CafeteriaRepository', () => {
         dishName: '국',
       },
     ]);
-    expect(manager.update).toHaveBeenCalledWith(
-      Cafeteria,
-      { id: 7 },
-      { lastDate: '2026-09-23' },
-    );
+    expect(manager.update).toHaveBeenCalledWith(Cafeteria, { id: 7 }, { lastDate: '2026-09-23' });
   });
 
   it('식단이 많으면 나눠서 삽입한다', async () => {
@@ -86,15 +81,9 @@ describe('CafeteriaRepository', () => {
       update: jest.fn(),
     };
     const { repository } = createRepository(manager);
-    const dishes = Array.from({ length: 1200 }, (_, i) =>
-      dish('2026-09-21', `메뉴${i}`),
-    );
+    const dishes = Array.from({ length: 1200 }, (_, i) => dish('2026-09-21', `메뉴${i}`));
 
-    await repository.replaceWeek(
-      1,
-      { startDate: '2026-09-21', endDate: '2026-09-27' },
-      dishes,
-    );
+    await repository.replaceWeek(1, { startDate: '2026-09-21', endDate: '2026-09-27' }, dishes);
 
     expect(manager.insert).toHaveBeenCalledTimes(3);
   });

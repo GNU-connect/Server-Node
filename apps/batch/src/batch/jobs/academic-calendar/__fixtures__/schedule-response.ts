@@ -10,7 +10,5 @@ export function scheduleResponse(
     )
     .join('\n');
 
-  return JSON.stringify(
-    `<div class='tbl_tbody_year'><table><tbody>${rows}</tbody></table></div>`,
-  );
+  return JSON.stringify(`<div class='tbl_tbody_year'><table><tbody>${rows}</tbody></table></div>`);
 }

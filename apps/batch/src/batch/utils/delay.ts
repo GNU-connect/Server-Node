@@ -3,5 +3,5 @@ export async function delay(delayMs: number): Promise<void> {
     return;
   }
 
-  await new Promise((resolve) => setTimeout(resolve, delayMs));
+  await new Promise(resolve => setTimeout(resolve, delayMs));
 }
