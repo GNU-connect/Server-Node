@@ -1,0 +1,31 @@
+{
+  "name": "@connectgnu/logger",
+  "version": "0.0.1",
+  "private": true,
+  "description": "앱 공통 winston 로거 모듈",
+  "license": "UNLICENSED",
+  "main": "src/index.js",
+  "types": "src/index.d.ts",
+  "files": ["src/index.js", "src/index.d.ts"],
+  "scripts": {
+    "test": "jest"
+  },
+  "peerDependencies": {
+    "@nestjs/common": "catalog:",
+    "nest-winston": "catalog:",
+    "winston": "catalog:"
+  },
+  "devDependencies": {
+    "@nestjs/common": "catalog:",
+    "@nestjs/core": "catalog:",
+    "jest": "catalog:",
+    "nest-winston": "catalog:",
+    "reflect-metadata": "catalog:",
+    "rxjs": "catalog:",
+    "winston": "catalog:"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testRegex": ".*\\.spec\\.js$"
+  }
+}

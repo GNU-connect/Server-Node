@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { BatchService } from './batch.service';
 import { ConfigModule } from '@nestjs/config';
-import { LoggerModule } from '../infrastructure/logger/logger.module';
+import { LoggerModule } from '@connectgnu/logger';
 import { ScheduleModule } from '@nestjs/schedule';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { DatabaseModule } from './database/database.module';
@@ -35,7 +35,7 @@ import { ScrapeRunRepository } from './scrape-run/scrape-run.repository';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-    LoggerModule,
+    LoggerModule.forRoot({ appName: 'connect-gnu-batch' }),
     ScheduleModule.forRoot(),
     DatabaseModule,
     TypeOrmModule.forFeature([

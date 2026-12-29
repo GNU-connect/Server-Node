@@ -16,6 +16,7 @@ COPY apps/api/package.json apps/api/package.json
 COPY apps/batch/package.json apps/batch/package.json
 COPY apps/admin/package.json apps/admin/package.json
 COPY libs/config/package.json libs/config/package.json
+COPY libs/logger/package.json libs/logger/package.json
 
 # --------------------
 # build
