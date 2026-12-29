@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { QueryFailedError, Repository } from 'typeorm';
-import { ScrapeRun, ScrapeRunTrigger } from './domain/scrape-run.entity';
+import { ScrapeRun, ScrapeRunTrigger } from './scrape-run.entity';
 
 const UNIQUE_VIOLATION = '23505';
 
@@ -43,11 +43,9 @@ export class ScrapeRunRepository {
 
   /** 가장 오래된 대기 중 run 하나를 실행 상태로 바꾸고 반환한다. */
   async claimPending(): Promise<ClaimedScrapeRun | null> {
-    const [rows]: [
-      { id: number; type: string; target: string | null }[],
-      number,
-    ] = await this.repository.query(
-      `UPDATE scrape_run
+    const [rows]: [{ id: number; type: string; target: string | null }[], number] =
+      await this.repository.query(
+        `UPDATE scrape_run
          SET status = 'running', started_at = now()
          WHERE id = (
            SELECT id FROM scrape_run
@@ -57,7 +55,7 @@ export class ScrapeRunRepository {
            FOR UPDATE SKIP LOCKED
          )
          RETURNING id, type, target`,
-    );
+      );
     if (!rows || rows.length === 0) return null;
     return {
       id: Number(rows[0].id),

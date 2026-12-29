@@ -2,7 +2,7 @@ import { CafeteriaClient } from './cafeteria.client';
 import { CafeteriaJob } from './cafeteria.job';
 import { CafeteriaParser } from './cafeteria.parser';
 import { CafeteriaRepository } from './cafeteria.repository';
-import type { Cafeteria } from './domain/cafeteria.entity';
+import type { Cafeteria } from './cafeteria.entity';
 
 const html = (menu: string) => `
   <table>
@@ -32,9 +32,7 @@ describe('CafeteriaJob', () => {
   beforeEach(() => {
     client = { fetch: jest.fn().mockResolvedValue(html('쌀밥<br/>국')) };
     repository = {
-      findAll: jest
-        .fn()
-        .mockResolvedValue([cafeteria, { ...cafeteria, id: 8 }]),
+      findAll: jest.fn().mockResolvedValue([cafeteria, { ...cafeteria, id: 8 }]),
       findById: jest.fn().mockResolvedValue(cafeteria),
       replaceWeek: jest.fn().mockResolvedValue(undefined),
     };

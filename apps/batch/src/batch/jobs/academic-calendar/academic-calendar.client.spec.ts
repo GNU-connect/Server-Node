@@ -23,15 +23,9 @@ describe('AcademicCalendarClient', () => {
     await expect(client.fetchYear(2027)).resolves.toBe('"<div></div>"');
 
     const [url, options] = getText.mock.calls[0];
-    expect(url).toBe(
-      'https://www.gnu.ac.kr/main/ps/schdul/selectSchdulList.do?mi=1084',
-    );
+    expect(url).toBe('https://www.gnu.ac.kr/main/ps/schdul/selectSchdulList.do?mi=1084');
     expect(options.method).toBe('POST');
-    expect(options.headers['Content-Type']).toBe(
-      'application/x-www-form-urlencoded',
-    );
-    expect(String(options.body)).toBe(
-      'schdulLevel=Y&srchYear=2027&menuId=1084&sysId=main',
-    );
+    expect(options.headers['Content-Type']).toBe('application/x-www-form-urlencoded');
+    expect(String(options.body)).toBe('schdulLevel=Y&srchYear=2027&menuId=1084&sysId=main');
   });
 });

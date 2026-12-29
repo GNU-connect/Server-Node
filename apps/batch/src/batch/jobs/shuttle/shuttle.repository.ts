@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { ShuttleTimetable } from './domain/shuttle-timetable.entity';
+import { ShuttleTimetable } from './shuttle-timetable.entity';
 
 export type ShuttleTimetableUpsert = Omit<ShuttleTimetable, 'id'>;
 

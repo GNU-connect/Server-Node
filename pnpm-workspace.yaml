@@ -1,3 +1,33 @@
 packages:
   - 'apps/*'
   - 'libs/*'
+
+# 두 앱 이상이 공통으로 쓰는 패키지의 버전을 한 곳에서 관리한다.
+# 각 앱의 package.json에서는 "catalog:"로 참조한다.
+catalog:
+  '@eslint/js': ^9.18.0
+  '@nestjs/cli': ^11.0.0
+  '@nestjs/common': ^11.0.1
+  '@nestjs/config': ^4.0.4
+  '@nestjs/core': ^11.0.1
+  '@nestjs/platform-express': ^11.0.1
+  '@nestjs/schematics': ^11.0.0
+  '@nestjs/typeorm': ^11.0.1
+  '@types/jest': ^30.0.0
+  '@types/node': ^22.10.7
+  eslint: ^9.18.0
+  eslint-config-prettier: ^10.0.1
+  eslint-plugin-prettier: ^5.2.2
+  globals: ^16.0.0
+  jest: ^30.0.0
+  nest-winston: ^1.10.2
+  pg: ^8.21.0
+  prettier: ^3.4.2
+  reflect-metadata: ^0.2.2
+  rxjs: ^7.8.1
+  ts-jest: ^29.2.5
+  ts-node: ^10.9.2
+  typeorm: ^1.1.4
+  typescript: ^5.7.3
+  typescript-eslint: ^8.20.0
+  winston: ^3.17.0

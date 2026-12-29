@@ -4,10 +4,7 @@ import { ShuttleParser } from './shuttle.parser';
 
 describe('ShuttleParser', () => {
   const parser = new ShuttleParser();
-  const fixture = readFileSync(
-    join(__dirname, '__fixtures__/shuttle-timetable.html'),
-    'utf8',
-  );
+  const fixture = readFileSync(join(__dirname, '__fixtures__/shuttle-timetable.html'), 'utf8');
   const htmlWithTablesOnly = `
     <html>
       <table>
@@ -32,9 +29,10 @@ describe('ShuttleParser', () => {
 
     it('캠퍼스 간 셔틀 노선 2개를 찾는다', () => {
       expect(result.timetables).toHaveLength(2);
-      expect(result.timetables.map((timetable) => timetable.routeName)).toEqual(
-        ['가좌캠퍼스 → 칠암캠퍼스', '칠암캠퍼스 → 가좌캠퍼스'],
-      );
+      expect(result.timetables.map(timetable => timetable.routeName)).toEqual([
+        '가좌캠퍼스 → 칠암캠퍼스',
+        '칠암캠퍼스 → 가좌캠퍼스',
+      ]);
     });
 
     it('가좌캠퍼스에서 칠암캠퍼스로 가는 오전 시간표를 파싱한다', () => {
@@ -47,12 +45,7 @@ describe('ShuttleParser', () => {
     it('가좌캠퍼스에서 칠암캠퍼스로 가는 오후 시간표를 파싱한다', () => {
       expect(result.timetables[0].routeName).toBe('가좌캠퍼스 → 칠암캠퍼스');
       expect(result.timetables[0].timetable.오후).toEqual(
-        expect.arrayContaining([
-          '13:10 (금요일 미운행)',
-          '13:40',
-          '13:50',
-          '17:30',
-        ]),
+        expect.arrayContaining(['13:10 (금요일 미운행)', '13:40', '13:50', '17:30']),
       );
     });
 
@@ -79,9 +72,9 @@ describe('ShuttleParser', () => {
     });
 
     it('최근 업데이트 일시는 있지만 시간표 테이블이 없으면 에러를 던진다', () => {
-      expect(() =>
-        parser.parse('<html>최근 업데이트 일시 : 2026/03/13 09:47:30</html>'),
-      ).toThrow('셔틀 시간표 테이블을 찾을 수 없습니다.');
+      expect(() => parser.parse('<html>최근 업데이트 일시 : 2026/03/13 09:47:30</html>')).toThrow(
+        '셔틀 시간표 테이블을 찾을 수 없습니다.',
+      );
     });
   });
 });

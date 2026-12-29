@@ -1,8 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { FetchHttpClient } from '../../http/fetch-http.client';
 
-const SCHEDULE_LIST_URL =
-  'https://www.gnu.ac.kr/main/ps/schdul/selectSchdulList.do?mi=1084';
+const SCHEDULE_LIST_URL = 'https://www.gnu.ac.kr/main/ps/schdul/selectSchdulList.do?mi=1084';
 const MENU_ID = '1084';
 
 @Injectable()

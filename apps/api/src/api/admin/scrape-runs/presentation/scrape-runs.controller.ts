@@ -106,6 +106,6 @@ export class ScrapeRunsController {
   }
 
   private metaOf(metas: Map<string, ScrapeTargetMeta[]>, run: ScrapeRun): ScrapeTargetMeta[] {
-    return run.target === null ? [] : metas.get(targetKey(run.type, run.target)) ?? [];
+    return run.target === null ? [] : (metas.get(targetKey(run.type, run.target)) ?? []);
   }
 }

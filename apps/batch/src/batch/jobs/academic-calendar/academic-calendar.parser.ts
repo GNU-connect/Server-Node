@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import * as cheerio from 'cheerio';
-import type { ParsedAcademicSchedule } from './type/parsed-academic-schedule';
+import type { ParsedAcademicSchedule } from './parsed-academic-schedule';
 
 const SCHEDULE_HREF_PATTERN =
   /viewSchdulInfo\('[^']*',\s*'(\d{4}\/\d{2}\/\d{2})',\s*'(\d{4}\/\d{2}\/\d{2})'/;

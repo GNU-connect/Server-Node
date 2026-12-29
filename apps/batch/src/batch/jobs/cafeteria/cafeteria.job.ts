@@ -17,7 +17,7 @@ export class CafeteriaJob implements BatchJob {
   /** 식당마다 scrape_run을 남기기 위해 식당 id를 대상으로 돌려준다. */
   async targets(): Promise<string[]> {
     const cafeterias = await this.repository.findAll();
-    return cafeterias.map((cafeteria) => String(cafeteria.id));
+    return cafeterias.map(cafeteria => String(cafeteria.id));
   }
 
   async run(target?: string): Promise<void> {

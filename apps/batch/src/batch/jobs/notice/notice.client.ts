@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { FetchHttpClient } from '../../http/fetch-http.client';
-import type { NoticeCategory } from './domain/notice-category.entity';
+import type { NoticeCategory } from './notice-category.entity';
 
 const UNIVERSITY_SITE = 'main';
 

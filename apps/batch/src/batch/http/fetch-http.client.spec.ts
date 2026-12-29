@@ -27,12 +27,8 @@ describe('FetchHttpClient', () => {
     });
 
     expect(warnSpy).toHaveBeenCalledTimes(1);
-    expect(warnSpy).toHaveBeenCalledWith(
-      expect.stringContaining('1/2번째 시도'),
-    );
-    expect(warnSpy).toHaveBeenCalledWith(
-      expect.stringContaining('network down'),
-    );
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('1/2번째 시도'));
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('network down'));
   });
 
   it('재시도할 때마다 시도 횟수가 증가한 warn 로그를 남긴다', async () => {
@@ -47,14 +43,8 @@ describe('FetchHttpClient', () => {
     });
 
     expect(warnSpy).toHaveBeenCalledTimes(2);
-    expect(warnSpy).toHaveBeenNthCalledWith(
-      1,
-      expect.stringContaining('1/3번째 시도'),
-    );
-    expect(warnSpy).toHaveBeenNthCalledWith(
-      2,
-      expect.stringContaining('2/3번째 시도'),
-    );
+    expect(warnSpy).toHaveBeenNthCalledWith(1, expect.stringContaining('1/3번째 시도'));
+    expect(warnSpy).toHaveBeenNthCalledWith(2, expect.stringContaining('2/3번째 시도'));
   });
 
   it('마지막 시도가 실패해 재시도 없이 종료될 때는 warn 로그를 남기지 않는다', async () => {
@@ -160,9 +150,7 @@ describe('FetchHttpClient', () => {
         status: 200,
         text: jest.fn().mockRejectedValue(new TypeError('terminated')),
       }) as unknown as Response;
-    fetchMock
-      .mockResolvedValueOnce(brokenBody())
-      .mockResolvedValueOnce(brokenBody());
+    fetchMock.mockResolvedValueOnce(brokenBody()).mockResolvedValueOnce(brokenBody());
 
     await expect(
       client.getText('https://example.com', {
@@ -174,18 +162,15 @@ describe('FetchHttpClient', () => {
   });
 
   it('getText의 타임아웃은 본문을 읽는 동안에도 적용된다', async () => {
-    fetchMock.mockImplementation(
-      (_url: string, init: { signal: AbortSignal }) =>
-        Promise.resolve({
-          ok: true,
-          status: 200,
-          text: () =>
-            new Promise((_resolve, reject) => {
-              init.signal.addEventListener('abort', () =>
-                reject(new Error('aborted')),
-              );
-            }),
-        } as unknown as Response),
+    fetchMock.mockImplementation((_url: string, init: { signal: AbortSignal }) =>
+      Promise.resolve({
+        ok: true,
+        status: 200,
+        text: () =>
+          new Promise((_resolve, reject) => {
+            init.signal.addEventListener('abort', () => reject(new Error('aborted')));
+          }),
+      } as unknown as Response),
     );
 
     await expect(
