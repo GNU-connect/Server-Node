@@ -17,8 +17,10 @@
     "db:reset": "pnpm supabase db reset"
   },
   "devDependencies": {
+    "@connectgnu/config": "workspace:*",
     "husky": "^9.1.7",
     "lint-staged": "^16.4.0",
     "supabase": "^2.78.1"
-  }
+  },
+  "prettier": "@connectgnu/config/prettier"
 }

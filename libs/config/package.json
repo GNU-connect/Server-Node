@@ -1,0 +1,12 @@
+{
+  "name": "@connectgnu/config",
+  "version": "0.0.1",
+  "private": true,
+  "description": "앱 공통 tsconfig, prettier, eslint 설정",
+  "license": "UNLICENSED",
+  "exports": {
+    "./tsconfig.base.json": "./tsconfig.base.json",
+    "./prettier": "./prettier.json",
+    "./package.json": "./package.json"
+  }
+}

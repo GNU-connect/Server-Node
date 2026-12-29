@@ -68,6 +68,9 @@ importers:
 
   .:
     devDependencies:
+      '@connectgnu/config':
+        specifier: workspace:*
+        version: link:libs/config
       husky:
         specifier: ^9.1.7
         version: 9.1.7
@@ -190,6 +193,9 @@ importers:
         specifier: 'catalog:'
         version: 3.19.0
     devDependencies:
+      '@connectgnu/config':
+        specifier: workspace:*
+        version: link:../../libs/config
       '@nestjs/cli':
         specifier: 'catalog:'
         version: 11.0.23(@types/node@22.20.4)(prettier@2.8.8)
@@ -299,6 +305,9 @@ importers:
         specifier: 'catalog:'
         version: 3.19.0
     devDependencies:
+      '@connectgnu/config':
+        specifier: workspace:*
+        version: link:../../libs/config
       '@eslint/js':
         specifier: ^9.18.0
         version: 9.39.4
@@ -350,6 +359,8 @@ importers:
       typescript-eslint:
         specifier: ^8.20.0
         version: 8.61.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3)
+
+  libs/config: {}
 
 packages:
 
