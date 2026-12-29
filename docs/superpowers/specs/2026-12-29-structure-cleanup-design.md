@@ -86,10 +86,12 @@ Server-Node/
 - **소비 방식:** 컴파일이 필요 없는 설정 파일 패키지다. 앱은 `devDependencies`에 `"@connectgnu/config": "workspace:*"`를 두고, `tsconfig.json`의 `extends`, `eslint.config.mjs`의 import, `package.json`의 `"prettier"` 키로 참조한다.
 
 ### 4.2 `libs/logger`
-- **공개 API:** `LoggerModule.forRoot({ appName: string })` 동적 모듈. 내부는 현재 구현과 같은 winston Console transport(레벨 `silly`, `timestamp`와 `nestLike(appName, { prettyPrint: true })` 포맷)다. 현재 `NODE_ENV`에 따라 같은 값(`silly`)을 고르는 중복 삼항식은 하나로 줄인다.
-- **소비 방식:** 컴파일이 필요한 패키지다. `libs/logger`가 `tsc`로 `dist/`에 CommonJS를 빌드하고 `main`, `types`로 노출한다. api(commonjs)와 batch(nodenext) 둘 다 CommonJS를 `require`할 수 있다.
-- **의존성:** `@nestjs/common`, `@nestjs/config`, `nest-winston`, `winston`은 `libs/logger`의 `peerDependencies`로 두고 catalog 버전을 쓴다. 앱이 이미 가진 인스턴스를 공유해야 Nest의 모듈 식별이 어긋나지 않는다.
-- 두 앱의 `src/infrastructure/logger`는 삭제하고, 앱의 `AppModule`이 `LoggerModule.forRoot({ appName: 'connect-gnu' })`(batch는 `'connect-gnu-batch'`)를 import한다.
+- **공개 API:** `LoggerModule.forRoot({ appName: string })` 동적 모듈. 내부는 현재 구현과 같은 winston Console transport(레벨 `silly`, `timestamp`와 `nestLike(appName, { prettyPrint: true })` 포맷)다. 현재 `NODE_ENV`에 따라 같은 값(`silly`)을 고르는 삼항식과 `ConfigService` 주입은 결과가 같으므로 없앤다(`forRoot`가 `ConfigService`에 의존하지 않는다).
+- **빌드가 필요 없는 패키지로 만든다.** `src/index.js`(CommonJS)와 손으로 쓴 `src/index.d.ts`(타입 선언 몇 줄)로 구성한다. `LoggerModule`은 `@Module` 데코레이터 없이도 `{ module: LoggerModule, imports: [...] }` 형태의 동적 모듈로 쓸 수 있어 TypeScript 컴파일이 필요 없다.
+  - 이유: CI는 `install → lint:check → knip → test → build` 순서로 실행되고 `.github`는 이번 작업에서 수정하지 않는다. 컴파일이 필요한 패키지라면 lint 단계에서 `@connectgnu/logger`의 타입이 없어 실패하고, Docker 단계마다 선빌드가 필요해진다. 빌드 산출물이 없으면 `pnpm deploy`가 `.gitignore`된 `dist`를 누락하는 문제도 생기지 않는다.
+  - 비용: 로거 구현이 TypeScript 소스가 아니다. 26줄짜리 모듈이라 허용한다. 모듈이 커지면 빌드 방식으로 바꾼다.
+- **의존성:** `@nestjs/common`, `nest-winston`, `winston`은 `peerDependencies`(와 테스트용 `devDependencies`)로 두고 catalog 버전을 쓴다.
+- 두 앱의 `src/infrastructure/logger`는 삭제하고, `LoggerModule.forRoot({ appName: 'connect-gnu' })`(batch는 `'connect-gnu-batch'`)를 import한다.
 
 ### 4.3 batch 폴더 규칙
 `domain/`과 `type/` 폴더를 없애고 파일을 작업 폴더 바로 아래로 올린다.
@@ -109,15 +111,15 @@ scrape-run/
 ## 5. 영향 범위
 
 **저장소 안에서 수정**
-- `pnpm-workspace.yaml`: `packages`에 `libs/*` 추가, 필요한 도구 버전을 catalog에 추가(`eslint`, `prettier`, `typescript-eslint`, `@eslint/js`, `globals`, `eslint-plugin-prettier`, `eslint-config-prettier`)
+- `pnpm-workspace.yaml`: (`packages`에는 ①에서 이미 `libs/*`가 있다) 필요한 도구 버전을 catalog에 추가(`eslint`, `prettier`, `typescript-eslint`, `@eslint/js`, `globals`, `eslint-plugin-prettier`, `eslint-config-prettier`)
 - `apps/api`, `apps/batch`: `package.json`, `tsconfig.json`, `eslint.config.mjs`(api는 `.eslintrc.js` 삭제 후 신규), 앱 `.prettierrc` 정리
-- `apps/api/Dockerfile`, `apps/batch/Dockerfile`: manifests 단계에 `libs/*/package.json` 복사 추가, 빌드 단계에서 `libs/logger` 선빌드와 `libs/` 복사, `pnpm deploy`로 로거가 prod 이미지에 포함되도록 확인
+- `apps/api/Dockerfile`, `apps/batch/Dockerfile`: manifests 단계에 `libs/*/package.json` 복사 추가, 빌드 단계에서 `libs/` 복사, `pnpm deploy`로 로거가 prod 이미지에 포함되도록 확인
 - 루트 `.prettierrc`: `libs/config`로 이동하고 루트 `package.json`의 `"prettier"` 키가 가리키게 함
 - knip 설정: `libs/*`를 workspace로 인식하도록 확인
 
 **`.github`는 제가 수정할 수 없다. 사용자가 반영해야 할 것**
 - `api-cd`, `batch-cd`의 `paths` 필터에 `libs/**` 추가. 안 하면 `libs/logger`만 바뀌었을 때 배포가 트리거되지 않는다.
-- CI와 CD가 `pnpm --filter @connectgnu/<app> …`로 실행하는 단계에서 `libs/logger` 빌드가 선행되어야 하는지(앱의 `build` 스크립트가 선빌드를 포함하게 해 `.github` 수정을 피하는 것을 우선한다)
+- `api-ci`, `batch-ci`의 `paths` 필터에도 `libs/**` 추가(없으면 `libs/`만 바뀐 PR에서 CI가 돌지 않는다)
 - 워크플로의 `.npmrc` 경로 항목은 이미 없는 파일을 가리키는 상태로 남아 있다(#124 이전부터의 사항)
 
 ## 6. 위험과 완화
@@ -127,7 +129,7 @@ scrape-run/
 | eslint 9 `recommendedTypeChecked`를 api에 적용하면 위반이 대량으로 나온다 | api는 기존 규칙 수준을 유지하는 옵션으로 시작한다. 새로 드러나는 규칙은 위반 수를 측정해, 많으면 `warn`으로 낮추고 사유를 남긴다. 규칙을 끄는 일은 기록하고 사용자에게 알린다 |
 | prettier 설정 통일로 batch 56개 파일 중 30개가 재포맷된다(측정값) | 포맷 변경은 **별도 커밋**으로 분리해 구조 이동과 섞지 않는다. 포맷 커밋은 `git blame --ignore-rev`용으로 해시를 PR에 적는다 |
 | prettier 3이 2와 다르게 출력하는 부분(예: 후행 쉼표 기본값) | 설정이 `trailingComma: all`로 명시되어 있어 영향이 작다. 업그레이드 직후 변경량을 측정한다 |
-| `libs/logger` 빌드 산출물이 Docker prod 이미지에서 빠진다 | Dockerfile 변경 후 api와 batch 이미지를 실제로 빌드하고 기동해 로그 형식과 `/api/health`를 확인한다 |
+| `libs/logger`가 Docker prod 이미지에서 빠진다(`pnpm deploy`의 workspace 의존성 복사) | Dockerfile 변경 후 api와 batch 이미지를 실제로 빌드하고 기동해 로그 형식과 `/api/health`를 확인한다 |
 | 구조 이동 중 import 누락 | `tsc` 빌드와 테스트 수 유지로 확인한다. 이동은 `git mv`로 해서 히스토리를 보존한다 |
 | `libs/logger`의 `@nestjs/*` 인스턴스 중복 | `peerDependencies`로 두고, 앱에서 부팅해 `LoggerModule`이 주입되는지 확인한다 |
 
@@ -136,11 +138,12 @@ scrape-run/
 각 단계는 독립된 커밋이며, 단계마다 lint, knip, test, build를 통과시킨다.
 
 1. **기준선 수집:** 현재 상태의 lint, knip, test, build 결과와 테스트 수, 이미지 파일 목록, 로거 출력 샘플(api와 batch 각각 몇 줄)을 저장한다.
-2. **`libs/config` 신설과 tsconfig 기반 공통화:** 도구 버전은 아직 그대로 둔다.
-3. **eslint 9와 prettier 3 업그레이드:** 설정 공통화와 규칙 조정. 포맷 변경은 별도 커밋으로 분리한다.
-4. **`libs/logger` 추출과 Dockerfile 대응:** 로거 출력이 전후로 같은지 비교하고, Docker 이미지를 빌드해 기동한다.
-5. **batch 폴더 평탄화:** `git mv` 후 import 수정. 테스트 수가 그대로여야 한다.
-6. **전체 검증:** 이미지 기동, 최종 전체 검사. 사용자에게 5절의 `.github` 목록을 전달한다.
+2. **batch 재포맷:** 루트 prettier 설정으로 batch를 먼저 재포맷하는 포맷 전용 커밋. 이후 모든 커밋이 린트 통과 상태를 유지하게 한다.
+3. **`libs/config` 신설과 tsconfig 기반 공통화:** 도구 버전은 아직 그대로 둔다.
+4. **eslint 9와 prettier 3 업그레이드:** 설정 공통화와 규칙 조정. prettier 3으로 달라지는 포맷이 있으면 별도 커밋으로 분리한다.
+5. **`libs/logger` 추출과 Dockerfile 대응:** 로거 출력이 전후로 같은지 비교하고, Docker 이미지를 빌드해 기동한다.
+6. **batch 폴더 평탄화:** `git mv` 후 import 수정. 테스트 수가 그대로여야 한다.
+7. **전체 검증:** CI 순서대로 빈 체크아웃에서 실행, 이미지 기동, 최종 전체 검사. 사용자에게 5절의 `.github` 목록을 전달한다.
 
 ## 8. 열린 질문 없음
 범위, 공통화 수준(엔티티 제외), 도구 업그레이드 포함, batch 규칙은 사용자와 확정했다.
